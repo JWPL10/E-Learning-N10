@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>แนวโน้มการออกแบบ UX/UI ในปี 2026 | Faculty of Digital Technology</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Prompt & Noto Sans Thai -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            dtNavy: '#002A70',
+            dtNavyLight: '#0A3682',
+            dtYellow: '#F5D800',
+            dtYellowDark: '#EAB308',
+            dtSlate: '#2D3748',
+            dtMuted: '#94A3B8',
+            dtBg: '#F8FAFC',
+          },
+          fontFamily: {
+            heading: ['Prompt', 'sans-serif'],
+            body: ['Noto Sans Thai', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <script>
+    // ==================== 1-SECOND INTRO LOADING LOGIC ====================
+let introFinished = false;
+function finishIntro() {
+  if (introFinished) return;
+  introFinished = true;
+  const introEl = document.getElementById('introScreen');
+  if (introEl) {
+    introEl.classList.add('fade-out');
+    setTimeout(() => {
+      introEl.style.display = 'none';
+    }, 360);
+  }
+}
+
+function runIntroLoader() {
+  const duration = 1000; // 1 วินาที (1000ms) ปรับเปลี่ยนตัวเลขนี้ได้ตามต้องการ
+  const startTime = performance.now();
+  const gaugeFill = document.getElementById('introGaugeFill');
+  const percentText = document.getElementById('introPercent');
+
+  function step(now) {
+    if (introFinished) return;
+    const elapsed = now - startTime;
+    const progress = Math.min(elapsed / duration, 1);
+    const pct = Math.floor(progress * 100);
+
+    if (gaugeFill) gaugeFill.style.width = `${pct}%`;
+    if (percentText) percentText.textContent = `${pct}%`;
+
+    if (progress < 1) {
+      requestAnimationFrame(step);
+    } else {
+      setTimeout(finishIntro, 80);
+    }
+  }
+
+  requestAnimationFrame(step);
+}
+  </script>
+
+  <style>
+        /* ==================== GAME-STYLE INTRO SCREEN (1 SECOND) ==================== */
+    #introScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background-color: #002A70;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      transition: opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.35s;
+    }
+
+    #introScreen.fade-out {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* แถบสีธีมตัดกัน (ธีมน้ำเงินเข้ม - เหลือง - กรมท่า) */
+    .intro-slash-yellow {
+      position: absolute;
+      top: -20%;
+      right: -12%;
+      width: 44%;
+      height: 145%;
+      background: #F5D800;
+      transform: skewX(-18deg);
+      animation: slashSlideIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .intro-slash-dark {
+      position: absolute;
+      bottom: -20%;
+      left: -14%;
+      width: 34%;
+      height: 145%;
+      background: #0A3682;
+      border-right: 4px solid rgba(245, 216, 0, 0.4);
+      transform: skewX(-18deg);
+      animation: slashSlideInLeft 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes slashSlideIn {
+      from { transform: skewX(-18deg) translateX(80px); opacity: 0; }
+      to { transform: skewX(-18deg) translateX(0); opacity: 1; }
+    }
+
+    @keyframes slashSlideInLeft {
+      from { transform: skewX(-18deg) translateX(-80px); opacity: 0; }
+      to { transform: skewX(-18deg) translateX(0); opacity: 1; }
+    }
+
+    .intro-content {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+      padding: 2rem;
+      max-width: 680px;
+      width: 100%;
+    }
+
+    @keyframes gaugeShimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    .gauge-fill-bar {
+      background: linear-gradient(90deg, #F5D800 0%, #FFF380 50%, #EAB308 100%);
+      background-size: 200% 100%;
+      animation: gaugeShimmer 0.8s linear infinite;
+    }
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+    
+    body {
+      font-family: 'Noto Sans Thai', sans-serif;
+      background-color: #F8FAFC;
+      color: #2D3748;
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+      margin: 0;
+      padding: 0;
+    }
+
+    h1, h2, h3, h4, .font-heading {
+      font-family: 'Prompt', sans-serif;
+    }
+
+    /* Background Grid Pattern */
+    .dt-grid-bg {
+      background-image: 
+        radial-gradient(rgba(0, 42, 112, 0.06) 1.5px, transparent 1.5px);
+      background-size: 28px 28px;
+    }
+
+    /* Slide Transition & Staggered Entrance Animations */
+    .slide {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(18px) scale(0.985);
+      transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1), 
+                  transform 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+                  visibility 0.45s;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 4.5rem 5rem 5rem 5rem;
+      overflow: hidden;
+    }
+
+    .slide.active {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0) scale(1);
+      z-index: 10;
+    }
+
+    /* Staggered child animations */
+    .slide.active .anim-item {
+      animation: fadeUpStagger 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .anim-item {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+
+    .delay-1 { animation-delay: 0.08s; }
+    .delay-2 { animation-delay: 0.16s; }
+    .delay-3 { animation-delay: 0.24s; }
+    .delay-4 { animation-delay: 0.32s; }
+    .delay-5 { animation-delay: 0.40s; }
+
+    @keyframes fadeUpStagger {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Floating Pixel Animation */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .pixel-float {
+      animation: floatSlow 3.5s ease-in-out infinite;
+    }
+
+    /* Card Hover Effects */
+    .dt-card {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 16px;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+    .dt-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 24px -8px rgba(0, 42, 112, 0.12);
+      border-color: #0A3682;
+    }
+
+    /* Custom Scrollbar for Jump Menu */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 3px;
+    }
+
+    /* Responsive adjustments for smaller screens */
+    @media (max-width: 1024px) {
+      .slide {
+        padding: 4rem 2rem 4.5rem 2rem;
+      }
+    }
+    /* End credits roll and final thank-you scene */
+    @keyframes endCreditsRoll {
+      from { transform: translateY(100vh); }
+      to { transform: translateY(-115%); }
+    }
+    @keyframes finalThanksReveal {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .credits-crawl { animation: endCreditsRoll 22s linear 0.6s forwards; }
+    .final-thanks { opacity: 0; animation: finalThanksReveal 1.2s ease 22.5s forwards; }
+    @media (prefers-reduced-motion: reduce) {
+      .credits-crawl { animation-duration: 1ms; animation-delay: 0ms; }
+      .final-thanks { animation-delay: 0ms; }
+    }
+    /* Keep the final thank-you scene clear of presentation controls */
+    #progressTrack,
+    body > header,
+    body > footer {
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+    body.credits-active #progressTrack,
+    body.credits-active > header,
+    body.credits-active > footer {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body class="dt-grid-bg relative">
+<!-- ==================== 1-SECOND GAME-STYLE INTRO SCREEN ==================== -->
+<div id="introScreen" onclick="finishIntro()" title="คลิกเพื่อข้าม">
+  <div class="intro-slash-dark"></div>
+  <div class="intro-slash-yellow"></div>
+
+  <div class="intro-content">
+    <!-- Decorative Pixel Nodes -->
+    <div class="flex justify-center items-center gap-2 mb-4">
+      <span class="w-3 h-3 bg-dtYellow rounded-xs"></span>
+      <span class="w-6 h-0.5 bg-white/40"></span>
+      <span class="w-3 h-3 bg-white rounded-xs"></span>
+      <span class="w-6 h-0.5 bg-white/40"></span>
+      <span class="w-3 h-3 bg-dtYellow rounded-xs"></span>
+    </div>
+
+    <!-- Course Badge -->
+    <div class="inline-block px-3.5 py-1 rounded-full bg-white/10 border border-white/25 text-dtYellow font-heading text-xs font-semibold tracking-widest uppercase mb-3">
+      HUMAN-COMPUTER INTERACTION • 2026
+    </div>
+
+    <!-- Center Course Title -->
+    <h1 class="font-heading text-2xl sm:text-4xl md:text-[40px] font-extrabold text-white leading-tight drop-shadow-md">
+      วิชา ปฏิสัมพันธ์ระหว่างมนุษย์กับคอมพิวเตอร์
+    </h1>
+    <p class="font-heading text-dtYellow font-bold text-lg sm:text-xl tracking-wider mt-1.5">
+      (HCI)
+    </p>
+
+    <!-- Processing Gauge Bar -->
+    <div class="mt-8 max-w-md mx-auto">
+      <div class="flex justify-between items-center text-xs font-heading font-semibold text-white/90 mb-1.5 px-0.5">
+        <span class="flex items-center gap-1.5">
+          <i class="fa-solid fa-microchip text-dtYellow"></i>
+          กำลังประมวลผลระบบนำเสนอ...
+        </span>
+        <span id="introPercent" class="text-dtYellow font-bold">0%</span>
+      </div>
+      <div class="w-full h-3 bg-slate-900/70 rounded-full p-0.5 border border-white/25 overflow-hidden shadow-inner">
+        <div id="introGaugeFill" class="gauge-fill-bar h-full rounded-full transition-all duration-75 ease-linear" style="width: 0%;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+  <!-- Top Progress Bar -->
+  <div id="progressTrack" class="fixed top-0 left-0 w-full h-2 bg-slate-200 z-50">
+    <div id="progressBar" class="h-full bg-gradient-to-r from-dtNavy via-dtNavyLight to-dtYellow transition-all duration-300 ease-out" style="width: 11.111%;"></div>
+  </div>
+
+  <!-- Top Navigation Header (Course Identity + Quick Tools) -->
+  <header class="fixed top-2 left-0 w-full px-4 sm:px-6 md:px-12 py-3 flex justify-between items-center gap-3 z-40 pointer-events-none">
+    <!-- Course and Program Identity -->
+    <div class="min-w-0 pointer-events-auto bg-white/90 backdrop-blur-sm px-3 sm:px-4 py-2 rounded-xl border border-slate-200 shadow-sm">
+      <p class="font-heading font-bold text-dtNavy text-sm sm:text-base truncate">
+        ปฏิสัมพันธ์ระหว่างมนุษย์กับคอมพิวเตอร์ (HCI)
+      </p>
+      <p class="text-[10px] sm:text-xs text-dtMuted truncate">
+        คณะเทคโนโลยีดิจิทัล • สาขาวิทยาการคอมพิวเตอร์
+      </p>
+    </div>
+
+    <!-- Right-aligned Navigation Controls -->
+    <div class="flex items-center gap-2 shrink-0 pointer-events-auto">
+      <button onclick="toggleOverview()" title="สารบัญสไลด์ (G)" class="bg-white/90 hover:bg-dtNavy hover:text-white text-dtNavy px-3 py-1.5 rounded-lg border border-slate-200 shadow-sm text-sm font-heading font-medium transition flex items-center gap-1.5">
+        <i class="fa-solid fa-table-cells-large"></i>
+        <span class="hidden md:inline">สารบัญ</span>
+      </button>
+      <button onclick="toggleFullscreen()" title="เต็มหน้าจอ (F)" class="bg-white/90 hover:bg-dtNavy hover:text-white text-dtNavy p-2 rounded-lg border border-slate-200 shadow-sm text-sm transition">
+        <i id="fullscreenIcon" class="fa-solid fa-expand"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== SLIDES CONTAINER ==================== -->
+  <main id="slidesWrapper" class="relative w-full h-full">
+
+    <!-- SLIDE 1: TITLE SLIDE -->
+    <section class="slide active" data-title="หน้าปก: แนวโน้มการออกแบบ UX/UI ในปี 2026">
+      <div class="max-w-6xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        
+        <!-- Left Content -->
+        <div class="lg:col-span-8 space-y-5">
+          <div class="anim-item delay-1 inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-dtNavy/10 border border-dtNavy/20 text-dtNavy font-heading font-semibold text-sm">
+            <span class="w-2.5 h-2.5 rounded-full bg-dtYellowDark"></span>
+            รายวิชา ปฏิสัมพันธ์ระหว่างมนุษย์กับคอมพิวเตอร์ (HCI)
+          </div>
+
+          <h1 class="anim-item delay-2 text-4xl md:text-5xl lg:text-[54px] font-extrabold text-dtNavy leading-tight tracking-tight">
+            แนวโน้มการออกแบบ <br/>
+            <span class="relative inline-block text-dtNavyLight">
+              UX/UI ในปี 2026
+              <span class="absolute -bottom-1 left-0 w-full h-3 bg-dtYellow/70 -z-10 rounded-sm"></span>
+            </span>
+          </h1>
+
+          <p class="anim-item delay-3 text-lg md:text-xl text-dtSlate font-normal max-w-2xl leading-relaxed">
+            UX/UI Design Trends 2026: การสืบค้น วิเคราะห์หลักการ ลักษณะการออกแบบ และตัวอย่างการใช้งานจริงจากแหล่งข้อมูลมาตรฐานระดับสากล
+          </p>
+
+          <!-- Student Info Card -->
+          <div class="anim-item delay-4 pt-3">
+            <div class="inline-flex flex-wrap items-center gap-6 bg-white px-6 py-4 rounded-2xl border-l-4 border-l-dtYellow border border-slate-200 shadow-sm">
+              <div>
+                <p class="text-xs font-heading text-dtMuted uppercase tracking-wider">จัดทำโดย</p>
+                <p class="text-lg font-heading font-bold text-dtNavy">นาย วรพล ปองคำแพง</p>
+              </div>
+              <div class="h-8 w-px bg-slate-200 hidden sm:block"></div>
+              <div>
+                <p class="text-xs font-heading text-dtMuted uppercase tracking-wider">รหัสนักศึกษา</p>
+                <p class="text-lg font-heading font-bold text-dtNavyLight">6814631010</p>
+              </div>
+              <div class="h-8 w-px bg-slate-200 hidden sm:block"></div>
+              <div>
+                <p class="text-xs font-heading text-dtMuted uppercase tracking-wider">สังกัด</p>
+                <p class="text-sm font-heading font-semibold text-dtSlate">คณะเทคโนโลยีดิจิทัล (Faculty of Digital Technology)</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Graphic Motif (Digital Technology Nodes & Pixels) -->
+        <div class="lg:col-span-4 hidden lg:flex justify-center items-center anim-item delay-3">
+          <div class="relative w-80 h-80 bg-dtNavy rounded-3xl p-8 flex flex-col justify-between shadow-xl overflow-hidden">
+            <!-- Decorative Yellow Pixels -->
+            <div class="flex justify-end gap-2 pixel-float">
+              <div class="w-4 h-4 bg-dtYellow rounded-sm"></div>
+              <div class="w-7 h-7 bg-dtYellow rounded-sm"></div>
+            </div>
+            
+            <!-- Center Digital Node SVG -->
+            <div class="my-auto flex flex-col items-center text-center z-10">
+              <div class="w-20 h-20 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center mb-4">
+                <i class="fa-solid fa-layer-group text-4xl text-dtYellow"></i>
+              </div>
+              <span class="font-heading font-bold text-white text-2xl tracking-wide">2026 EDITION</span>
+              <span class="text-xs text-slate-300 mt-1">Human-Computer Interaction</span>
+            </div>
+
+            <!-- Bottom Connected Nodes -->
+            <div class="flex items-center gap-2 opacity-80">
+              <span class="w-3 h-3 rounded-sm bg-dtYellow"></span>
+              <span class="w-8 h-0.5 bg-white/40"></span>
+              <span class="w-3 h-3 rounded-sm bg-white"></span>
+              <span class="w-8 h-0.5 bg-white/40"></span>
+              <span class="w-3 h-3 rounded-sm bg-dtYellow"></span>
+            </div>
+            
+            <!-- Subtle Background Circle -->
+            <div class="absolute -bottom-16 -right-16 w-48 h-48 rounded-full bg-dtNavyLight/60 pointer-events-none"></div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- SLIDE 2: OVERVIEW & 3 CREDIBLE SOURCES -->
+    <section class="slide" data-title="ภาพรวมและแหล่งข้อมูลอ้างอิงทั้ง 3 แหล่ง">
+      <div class="max-w-6xl mx-auto w-full space-y-6">
+        <div class="anim-item delay-1 flex flex-col md:flex-row md:items-end justify-between border-b border-slate-200 pb-4">
+          <div>
+            <span class="text-xs font-heading font-bold uppercase tracking-wider text-dtNavyLight bg-dtYellow/40 px-3 py-1 rounded-md">
+              Overview & Credible Sources
+            </span>
+            <h2 class="text-3xl md:text-4xl font-bold text-dtNavy mt-2">
+              ภาพรวม UX/UI ปี 2026 และแหล่งข้อมูลที่สืบค้น
+            </h2>
+          </div>
+          <p class="text-sm text-dtMuted font-heading mt-2 md:mt-0">
+            คัดกรองจากองค์กรและผู้เชี่ยวชาญด้าน UX ระดับสากล 3 แหล่ง
+          </p>
+        </div>
+
+        <!-- Paradigm Shift Banner -->
+        <div class="anim-item delay-2 bg-dtNavy text-white rounded-2xl p-5 md:p-6 flex flex-col md:flex-row items-center justify-between gap-4 shadow-md">
+          <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-dtYellow text-dtNavy flex items-center justify-center text-2xl shrink-0">
+              <i class="fa-solid fa-brain"></i>
+            </div>
+            <div>
+              <h3 class="text-lg md:text-xl font-bold text-dtYellow">
+                การเปลี่ยนผ่านสู่ยุค "Cognitive Clarity & AI-Driven Experience"
+              </h3>
+              <p class="text-sm md:text-base text-slate-200 mt-0.5">
+                ก้าวข้ามการออกแบบที่เน้นเพียงความสวยงาม (Visual Aesthetics) สู่ระบบที่เข้าใจบริบท ลดภาระทางความคิดของมนุษย์ และทำงานร่วมกับ AI อย่างโปร่งใส
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3 Credible Sources Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5 pt-1">
+          <!-- Source 1 -->
+          <div class="anim-item delay-3 dt-card p-6 flex flex-col justify-between relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-16 h-16 bg-dtYellow/20 rounded-bl-3xl flex items-center justify-center font-heading font-bold text-dtNavy text-lg">
+              01
+            </div>
+            <div>
+              <div class="w-11 h-11 rounded-xl bg-dtNavy/10 text-dtNavy flex items-center justify-center text-xl mb-4">
+                <i class="fa-solid fa-compass-drafting"></i>
+              </div>
+              <h3 class="text-xl font-bold text-dtNavy mb-1">Wandr Studio</h3>
+              <p class="text-xs font-heading font-semibold text-dtNavyLight mb-3">
+                UI/UX Design Trends 2026: What's Shaping Experiences
+              </p>
+              <p class="text-sm text-dtSlate leading-relaxed">
+                สตูดิโอออกแบบผลิตภัณฑ์ดิจิทัลชั้นนำ วิเคราะห์บทบาทของ AI Agents, Bento Grids, การเคลื่อนไหวที่มีเป้าหมาย และการออกแบบเพื่อความไว้วางใจ
+              </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center text-xs font-heading font-semibold text-dtNavy">
+              <i class="fa-solid fa-check-circle text-dtYellowDark mr-1.5"></i> แหล่งอ้างอิงด้านกลยุทธ์ผลิตภัณฑ์
+            </div>
+          </div>
+
+          <!-- Source 2 -->
+          <div class="anim-item delay-4 dt-card p-6 flex flex-col justify-between relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-16 h-16 bg-dtYellow/20 rounded-bl-3xl flex items-center justify-center font-heading font-bold text-dtNavy text-lg">
+              02
+            </div>
+            <div>
+              <div class="w-11 h-11 rounded-xl bg-dtNavy/10 text-dtNavy flex items-center justify-center text-xl mb-4">
+                <i class="fa-solid fa-magnifying-glass-chart"></i>
+              </div>
+              <h3 class="text-xl font-bold text-dtNavy mb-1">Grauberg Research</h3>
+              <p class="text-xs font-heading font-semibold text-dtNavyLight mb-3">
+                Good UX Design & Future Trends in 2026
+              </p>
+              <p class="text-sm text-dtSlate leading-relaxed">
+                คลังวิจัยด้านสถาปัตยกรรมประสบการณ์ผู้ใช้ เจาะลึกสถิติการใช้งานจริง การลดความซับซ้อนทางสายตา และการออกแบบที่รองรับความหลากหลายทางประสาท
+              </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center text-xs font-heading font-semibold text-dtNavy">
+              <i class="fa-solid fa-check-circle text-dtYellowDark mr-1.5"></i> แหล่งอ้างอิงด้านวิจัยพฤติกรรม
+            </div>
+          </div>
+
+          <!-- Source 3 -->
+          <div class="anim-item delay-5 dt-card p-6 flex flex-col justify-between relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-16 h-16 bg-dtYellow/20 rounded-bl-3xl flex items-center justify-center font-heading font-bold text-dtNavy text-lg">
+              03
+            </div>
+            <div>
+              <div class="w-11 h-11 rounded-xl bg-dtNavy/10 text-dtNavy flex items-center justify-center text-xl mb-4">
+                <i class="fa-solid fa-book-open-reader"></i>
+              </div>
+              <h3 class="text-xl font-bold text-dtNavy mb-1">Design Bootcamp & NN/g</h3>
+              <p class="text-xs font-heading font-semibold text-dtNavyLight mb-3">
+                UI/UX Design in 2026: Resource Guide for the AI Era
+              </p>
+              <p class="text-sm text-dtSlate leading-relaxed">
+                กรอบแนวคิดมาตรฐานจากชุมชนนักออกแบบและ Nielsen Norman Group ว่าด้วย Explainable AI, ระบบความเชื่อมั่น (Trust UX) และมาตรฐานการเข้าถึง
+              </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center text-xs font-heading font-semibold text-dtNavy">
+              <i class="fa-solid fa-check-circle text-dtYellowDark mr-1.5"></i> แหล่งอ้างอิงด้านทฤษฎี HCI
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: TREND 1 - AI AGENTS & ADAPTIVE PERSONALIZATION -->
+    <section class="slide" data-title="เทรนด์ที่ 1: AI Agents & Adaptive Personalization">
+      <div class="max-w-6xl mx-auto w-full space-y-6">
+        <!-- Header -->
+        <div class="anim-item delay-1 flex items-center gap-4 border-b border-slate-200 pb-4">
+          <div class="w-14 h-14 rounded-2xl bg-dtNavy text-dtYellow flex items-center justify-center font-heading font-extrabold text-2xl shadow-sm shrink-0">
+            01
+          </div>
+          <div>
+            <span class="text-xs font-heading font-bold uppercase tracking-wider text-dtNavyLight">
+              TREND 01 • AI-DRIVEN INTERACTION
+            </span>
+            <h2 class="text-2xl md:text-4xl font-bold text-dtNavy">
+              AI Agents & Adaptive Personalization
+            </h2>
+            <p class="text-sm md:text-base text-dtMuted">ผู้ช่วย AI อัจฉริยะและการปรับแต่งเฉพาะบุคคลแบบเรียลไทม์</p>
+          </div>
+        </div>
+
+        <!-- 3 Pillars Layout -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <!-- Principle -->
+          <div class="anim-item delay-2 dt-card p-6 border-t-4 border-t-dtNavy">
+            <div class="flex items-center gap-3 mb-3">
+              <i class="fa-solid fa-lightbulb text-dtYellowDark text-xl"></i>
+              <h3 class="text-xl font-bold text-dtNavy">หลักการ (Principles)</h3>
+            </div>
+            <ul class="space-y-3 text-sm md:text-base text-dtSlate">
+              <li class="flex items-start gap-2">
+                <span class="text-dtNavy font-bold mt-0.5">•</span>
+                <span><strong>Designer as Director:</strong> นักออกแบบเปลี่ยนบทบาทจากผู้วาดหน้าจอตายตัว เป็นผู้กำหนดทิศทางและขอบเขตการทำงานของ AI</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-dtNavy font-bold mt-0.5">•</span>
+                <span><strong>Explainable AI (XAI):</strong> ระบบต้องอธิบายเหตุผลเบื้องหลังคำแนะนำได้ เพื่อลดความกังวลและสร้างความมั่นใจแก่ผู้ใช้</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Design Characteristics -->
+          <div class="anim-item delay-3 dt-card p-6 border-t-4 border-t-dtYellowDark">
+            <div class="flex items-center gap-3 mb-3">
+              <i class="fa-solid fa-sliders text-dtNavy text-xl"></i>
+              <h3 class="text-xl font-bold text-dtNavy">ลักษณะการออกแบบ</h3>
+            </div>
+            <ul class="space-y-3 text-sm md:text-base text-dtSlate">
+              <li class="flex items-start gap-2">
+                <span class="text-dtYellowDark font-bold mt-0.5">•</span>
+                <span><strong>Context-Aware UI:</strong> อินเทอร์เฟซปรับโครงสร้างตามความเชี่ยวชาญและบริบท (มือใหม่เห็นคำแนะนำ มืออาชีพเห็นทางลัด)</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-dtYellowDark font-bold mt-0.5">•</span>
+                <span><strong>Generative Prompts:</strong> ใช้ปุ่มตัวเลือกคำสั่งสำเร็จรูป (Prompt Chips) แทนช่องแชตว่างเปล่า</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Real-world Examples -->
+          <div class="anim-item delay-4 dt-card p-6 bg-dtNavy text-white border-none">
+            <div class="flex items-center gap-3 mb-3">
+              <i class="fa-solid fa-laptop-code text-dtYellow text-xl"></i>
+              <h3 class="text-xl font-bold text-dtYellow">ตัวอย่างการใช้งานจริง</h3>
+            </div>
+            <div class="space-y-3 text-sm md:text-base text-slate-200">
+              <div class="bg-white/10 p-3.5 rounded-xl border border-white/10">
+                <p class="font-heading font-semibold text-white mb-1">1. ระบบจัดการเอกสารอัจฉริยะ</p>
+                <p class="text-xs md:text-sm text-slate-300">AI สรุปเนื้อหาพร้อมไฮไลต์บรรทัดอ้างอิงต้นฉบับ และมีปุ่ม "ย้อนกลับ (Undo)" ทุกขั้นตอน</p>
+              </div>
+              <div class="bg-white/10 p-3.5 rounded-xl border border-white/10">
+                <p class="font-heading font-semibold text-white mb-1">2. แอปการเงินส่วนบุคคล</p>
+                <p class="text-xs md:text-sm text-slate-300">แสดงการ์ดแจ้งเตือนค่าใช้จ่ายผิดปกติ พร้อมอธิบายว่า "แนะนำเพราะสูงกว่าค่าเฉลี่ย 30%"</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: TREND 2 - BENTO GRID LAYOUTS & COGNITIVE CLARITY -->
+    <section class="slide" data-title="เทรนด์ที่ 2: Bento Grid Layouts & Cognitive Clarity">
+      <div class="max-w-6xl mx-auto w-full space-y-6">
+        <!-- Header -->
+        <div class="anim-item delay-1 flex items-center gap-4 border-b border-slate-200 pb-4">
+          <div class="w-14 h-14 rounded-2xl bg-dtNavy text-dtYellow flex items-center justify-center font-heading font-extrabold text-2xl shadow-sm shrink-0">
+            02
+          </div>
+          <div>
+            <span class="text-xs font-heading font-bold uppercase tracking-wider text-dtNavyLight">
+              TREND 02 • SPATIAL ARCHITECTURE
+            </span>
+            <h2 class="text-2xl md:text-4xl font-bold text-dtNavy">
+              Bento Grid Layouts & Cognitive Clarity
+            </h2>
+            <p class="text-sm md:text-base text-dtMuted">เลย์เอาต์แบบกล่องเบนโตะและความชัดเจนทางความคิด</p>
+          </div>
+        </div>
+
+        <!-- Bento-style Content Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- Left: Principle & Stat -->
+          <div class="anim-item delay-2 lg:col-span-5 dt-card p-6 flex flex-col justify-between bg-gradient-to-br from-white to-slate-50">
+            <div>
+              <span class="inline-block px-3 py-1 rounded-md bg-dtNavy text-white font-heading text-xs font-semibold mb-3">
+                หลักการ (Principles)
+              </span>
+              <h3 class="text-xl font-bold text-dtNavy mb-2">ลดภาระทางความคิด (Cognitive Load)</h3>
+              <p class="text-sm md:text-base text-dtSlate leading-relaxed">
+                ออกแบบเพื่อทดแทนแถบสไลด์อัตโนมัติ (Carousel) แบบเดิมซึ่งผลวิจัยพบว่ามี<strong>อัตราการคลิกเพียง ~1%</strong> และทำให้ผู้ใช้สูญเสียการควบคุม
+              </p>
+            </div>
+
+            <div class="mt-5 p-4 rounded-xl bg-dtYellow/25 border border-dtYellowDark/40 flex items-center gap-4">
+              <div class="text-3xl font-heading font-extrabold text-dtNavy">~1%</div>
+              <div class="text-xs md:text-sm text-dtSlate">
+                อัตราการคลิกของสไลด์ Carousel แบบเก่า เทียบกับการมองเห็นข้อมูลครบในครั้งเดียวด้วย <strong>Bento Grid</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Middle: Design Characteristics -->
+          <div class="anim-item delay-3 lg:col-span-4 dt-card p-6">
+            <span class="inline-block px-3 py-1 rounded-md bg-dtYellow text-dtNavy font-heading text-xs font-bold mb-3">
+              ลักษณะการออกแบบ
+            </span>
+            <h3 class="text-xl font-bold text-dtNavy mb-3">สัดส่วนโมดูลาร์ที่กวาดสายตาได้ง่าย</h3>
+            <ul class="space-y-3 text-sm md:text-base text-dtSlate">
+              <li class="flex items-start gap-2.5">
+                <i class="fa-solid fa-table-cells text-dtNavyLight mt-1"></i>
+                <span>จัดแบ่งข้อมูลเป็นกล่องสี่เหลี่ยมมุมโค้งขนาดต่างกันตามลำดับความสำคัญ (Visual Hierarchy)</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <i class="fa-solid fa-eye text-dtNavyLight mt-1"></i>
+                <span>รองรับการกวาดสายตารูปตัว F และ Z ได้อย่างเป็นธรรมชาติ 1 บล็อกต่อ 1 แนวคิด</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <i class="fa-solid fa-hand-pointer text-dtNavyLight mt-1"></i>
+                <span>ผู้ใช้ควบคุมการคลิกดูรายละเอียดเอง ไม่มีการเลื่อนหนีสายตา</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Right: Examples & Mini Bento Visual -->
+          <div class="anim-item delay-4 lg:col-span-3 dt-card p-5 bg-dtNavy text-white flex flex-col justify-between">
+            <div>
+              <span class="inline-block px-3 py-1 rounded-md bg-white/15 text-dtYellow font-heading text-xs font-semibold mb-3">
+                ตัวอย่างการใช้งาน
+              </span>
+              <p class="text-sm text-slate-200 mb-4 leading-relaxed">
+                • <strong>Apple Product Showcase:</strong> สรุปฟีเจอร์เด่นของชิปและกล้องในหน้าเดียว<br/>
+                • <strong>SaaS Analytics Dashboard:</strong> แสดงกราฟ KPI หลักคู่กับสถานะระบบ
+              </p>
+            </div>
+
+            <!-- Visual Bento Mini Mockup -->
+            <div class="grid grid-cols-3 grid-rows-2 gap-2 h-28 p-2 bg-white/10 rounded-xl border border-white/15">
+              <div class="col-span-2 row-span-2 bg-dtYellow rounded-lg p-2 flex flex-col justify-end">
+                <span class="text-[10px] font-heading font-bold text-dtNavy">Main Metric</span>
+              </div>
+              <div class="bg-white/25 rounded-lg"></div>
+              <div class="bg-dtNavyLight border border-white/30 rounded-lg"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: TREND 3 - PURPOSEFUL MOTION & MULTISENSORY UX -->
+    <section class="slide" data-title="เทรนด์ที่ 3: Purposeful Motion & Multisensory UX">
+      <div class="max-w-6xl mx-auto w-full space-y-6">
+        <!-- Header -->
+        <div class="anim-item delay-1 flex items-center gap-4 border-b border-slate-200 pb-4">
+          <div class="w-14 h-14 rounded-2xl bg-dtNavy text-dtYellow flex items-center justify-center font-heading font-extrabold text-2xl shadow-sm shrink-0">
+            03
+          </div>
+          <div>
+            <span class="text-xs font-heading font-bold uppercase tracking-wider text-dtNavyLight">
+              TREND 03 • KINETIC & HAPTIC FEEDBACK
+            </span>
+            <h2 class="text-2xl md:text-4xl font-bold text-dtNavy">
+              Purposeful Motion & Multisensory UX
+            </h2>
+            <p class="text-sm md:text-base text-dtMuted">การเคลื่อนไหวที่มีเป้าหมายและประสบการณ์หลายประสาทสัมผัส</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <!-- Principle -->
+          <div class="anim-item delay-2 dt-card p-6">
+            <div class="w-12 h-12 rounded-xl bg-dtNavy/10 text-dtNavy flex items-center justify-center text-xl mb-4">
+              <i class="fa-solid fa-stopwatch"></i>
+            </div>
+            <h3 class="text-xl font-bold text-dtNavy mb-2">หลักการ (Principles)</h3>
+            <p class="text-sm md:text-base text-dtSlate leading-relaxed mb-3">
+              <strong>Motion as Communication:</strong> อนิเมชั่นไม่ได้มีไว้เพื่อความสวยงามฟุ่มเฟือย แต่ใช้สื่อสารความสัมพันธ์เชิงพื้นที่และสถานะของระบบ
+            </p>
+            <div class="p-3 rounded-lg bg-slate-100 text-xs md:text-sm font-heading text-dtNavy font-semibold">
+              <i class="fa-solid fa-bolt text-dtYellowDark mr-1"></i> กฎความเร็ว: อนิเมชั่นโต้ตอบควรใช้เวลาต่ำกว่า 300ms เพื่อไม่ให้ผู้ใช้รู้สึกหน่วง
+            </div>
+          </div>
+
+          <!-- Design Characteristics -->
+          <div class="anim-item delay-3 dt-card p-6">
+            <div class="w-12 h-12 rounded-xl bg-dtYellow/30 text-dtNavy flex items-center justify-center text-xl mb-4">
+              <i class="fa-solid fa-wave-square"></i>
+            </div>
+            <h3 class="text-xl font-bold text-dtNavy mb-2">ลักษณะการออกแบบ</h3>
+            <ul class="space-y-2.5 text-sm md:text-base text-dtSlate">
+              <li class="flex items-start gap-2">
+                <span class="text-dtNavy font-bold">•</span>
+                <span><strong>Micro-interactions:</strong> ปุ่มหรือไอคอนตอบสนองทันทีเมื่อชี้หรือแตะ</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-dtNavy font-bold">•</span>
+                <span><strong>Haptic & Audio Cues:</strong> ผสานแรงสั่นเบาๆ และเสียงคลิกที่นุ่มนวล</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-dtNavy font-bold">•</span>
+                <span><strong>Reduced Motion Support:</strong> รองรับการปิดอนิเมชั่นอัตโนมัติตามการตั้งค่าระบบ</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Examples -->
+          <div class="anim-item delay-4 dt-card p-6 bg-dtNavy text-white">
+            <div class="w-12 h-12 rounded-xl bg-dtYellow text-dtNavy flex items-center justify-center text-xl mb-4">
+              <i class="fa-solid fa-mobile-screen-button"></i>
+            </div>
+            <h3 class="text-xl font-bold text-dtYellow mb-2">ตัวอย่างการใช้งานจริง</h3>
+            <div class="space-y-3 text-sm md:text-base text-slate-200">
+              <p>
+                <strong>• การชำระเงินผ่านมือถือ:</strong> เมื่อสแกนสำเร็จ หน้าจอจะแสดงเครื่องหมายถูกเคลื่อนไหวพร้อมแรงสั่น Haptic 1 ครั้ง ยืนยันผลโดยไม่ต้องอ่านข้อความยาวๆ
+              </p>
+              <p>
+                <strong>• การลากวางไฟล์ (Drag & Drop):</strong> พื้นที่วางจะขยายรับและเปลี่ยนสีขอบอย่างนุ่มนวลเพื่อบอกตำแหน่งที่ถูกต้อง
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: TREND 4 - INCLUSIVE DESIGN & NEURODIVERGENT-FRIENDLY UX -->
+    <section class="slide" data-title="เทรนด์ที่ 4: Inclusive Design & Neurodivergent-Friendly UX">
+      <div class="max-w-6xl mx-auto w-full space-y-6">
+        <!-- Header -->
+        <div class="anim-item delay-1 flex items-center gap-4 border-b border-slate-200 pb-4">
+          <div class="w-14 h-14 rounded-2xl bg-dtNavy text-dtYellow flex items-center justify-center font-heading font-extrabold text-2xl shadow-sm shrink-0">
+            04
+          </div>
+          <div>
+            <span class="text-xs font-heading font-bold uppercase tracking-wider text-dtNavyLight">
+              TREND 04 • ACCESSIBILITY & COGNITIVE INCLUSION
+            </span>
+            <h2 class="text-2xl md:text-4xl font-bold text-dtNavy">
+              Inclusive Design & Neurodivergent-Friendly UX
+            </h2>
+            <p class="text-sm md:text-base text-dtMuted">การออกแบบที่ครอบคลุมทุกคนและเป็นมิตรต่อความหลากหลายทางระบบประสาท</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <!-- Principle -->
+          <div class="anim-item delay-2 lg:col-span-4 dt-card p-6 flex flex-col justify-between">
+            <div>
+              <h3 class="text-xl font-bold text-dtNavy mb-3 flex items-center gap-2">
+                <i class="fa-solid fa-universal-access text-dtYellowDark"></i>
+                หลักการ (Principles)
+              </h3>
+              <p class="text-sm md:text-base text-dtSlate leading-relaxed">
+                เปลี่ยนจากการแก้ไขเพื่อผู้พิการภายหลัง มาเป็น<strong>มาตรฐานตั้งต้น (Accessibility by Default)</strong> ครอบคลุมกลุ่มผู้มีความหลากหลายทางระบบประสาท (Neurodivergent) เช่น สมาธิสั้น (ADHD) หรือภาวะอ่านลำบาก (Dyslexia)
+              </p>
+            </div>
+            <div class="mt-4 p-4 rounded-xl bg-dtNavy text-white">
+              <div class="text-2xl font-heading font-extrabold text-dtYellow">15% – 20%</div>
+              <p class="text-xs text-slate-200 mt-1">
+                ของประชากรโลกอยู่ในกลุ่ม Neurodivergent การออกแบบที่ลดสิ่งเร้าจึงช่วยให้ทุกคนใช้งานได้ดีขึ้น
+              </p>
+            </div>
+          </div>
+
+          <!-- Characteristics -->
+          <div class="anim-item delay-3 lg:col-span-4 dt-card p-6">
+            <h3 class="text-xl font-bold text-dtNavy mb-3 flex items-center gap-2">
+              <i class="fa-solid fa-sliders text-dtNavyLight"></i>
+              ลักษณะการออกแบบ
+            </h3>
+            <ul class="space-y-3 text-sm md:text-base text-dtSlate">
+              <li class="flex items-start gap-2">
+                <span class="text-dtYellowDark font-bold">•</span>
+                <span><strong>Adjustable Density:</strong> ผู้ใช้เลือกปรับโหมดความหนาแน่นข้อมูล (Compact / Comfortable / Focus Mode) ได้เอง</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-dtYellowDark font-bold">•</span>
+                <span><strong>Low-Stimulation Palette:</strong> ใช้คู่สีที่สบายตา ความต่างสีผ่านเกณฑ์ WCAG 2.2 AA (4.5:1)</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-dtYellowDark font-bold">•</span>
+                <span><strong>Multimodal Input:</strong> รองรับทั้งการสัมผัส แป้นพิมพ์ โปรแกรมอ่านหน้าจอ และคำสั่งเสียง</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Examples -->
+          <div class="anim-item delay-4 lg:col-span-4 dt-card p-6 bg-slate-50 border-dtNavy/20">
+            <h3 class="text-xl font-bold text-dtNavy mb-3 flex items-center gap-2">
+              <i class="fa-solid fa-check-double text-dtNavy"></i>
+              ตัวอย่างการใช้งานจริง
+            </h3>
+            <div class="space-y-3.5 text-sm md:text-base text-dtSlate">
+              <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-xs">
+                <p class="font-heading font-bold text-dtNavy">1. โหมดอ่านสบายตา (Reader / Focus View)</p>
+                <p class="text-xs md:text-sm mt-1">ในเว็บข่าวหรือแพลตฟอร์มการเรียน ที่ซ่อนแบนเนอร์โฆษณากะพริบและขยายระยะห่างบรรทัดได้ในคลิกเดียว</p>
+              </div>
+              <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-xs">
+                <p class="font-heading font-bold text-dtNavy">2. แอปบริการภาครัฐและธนาคาร</p>
+                <p class="text-xs md:text-sm mt-1">มีปุ่มสลับขนาดตัวอักษรใหญ่พิเศษ พร้อมเสียงอ่านกำกับขั้นตอนการโอนเงินทีละขั้น</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 7: TREND 5 - TRUST UX & PRIVACY-FIRST PATTERNS -->
+    <section class="slide" data-title="เทรนด์ที่ 5: Trust UX & Privacy-First Patterns">
+      <div class="max-w-6xl mx-auto w-full space-y-6">
+        <!-- Header -->
+        <div class="anim-item delay-1 flex items-center gap-4 border-b border-slate-200 pb-4">
+          <div class="w-14 h-14 rounded-2xl bg-dtNavy text-dtYellow flex items-center justify-center font-heading font-extrabold text-2xl shadow-sm shrink-0">
+            05
+          </div>
+          <div>
+            <span class="text-xs font-heading font-bold uppercase tracking-wider text-dtNavyLight">
+              TREND 05 • ETHICAL & TRANSPARENT DESIGN
+            </span>
+            <h2 class="text-2xl md:text-4xl font-bold text-dtNavy">
+              Trust UX & Privacy-First Patterns
+            </h2>
+            <p class="text-sm md:text-base text-dtMuted">การออกแบบเพื่อสร้างความไว้วางใจและความเป็นส่วนตัวของผู้ใช้</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <!-- Principle -->
+          <div class="anim-item delay-2 dt-card p-6 border-l-4 border-l-dtNavy">
+            <div class="w-11 h-11 rounded-xl bg-dtNavy text-dtYellow flex items-center justify-center text-lg mb-4">
+              <i class="fa-solid fa-shield-halved"></i>
+            </div>
+            <h3 class="text-xl font-bold text-dtNavy mb-2">หลักการ (Principles)</h3>
+            <p class="text-sm md:text-base text-dtSlate leading-relaxed">
+              <strong>Zero Dark Patterns & Radical Transparency:</strong> ปราศจากกลลวงทางอินเทอร์เฟซ (เช่น ปุ่มยกเลิกที่ซ่อนเร้น) และให้ความสำคัญกับความปลอดภัยของข้อมูลส่วนบุคคลตั้งแต่ขั้นตอนแรกของการออกแบบ
+            </p>
+          </div>
+
+          <!-- Characteristics -->
+          <div class="anim-item delay-3 dt-card p-6 border-l-4 border-l-dtYellowDark">
+            <div class="w-11 h-11 rounded-xl bg-dtYellow text-dtNavy flex items-center justify-center text-lg mb-4">
+              <i class="fa-solid fa-fingerprint"></i>
+            </div>
+            <h3 class="text-xl font-bold text-dtNavy mb-2">ลักษณะการออกแบบ</h3>
+            <ul class="space-y-2.5 text-sm md:text-base text-dtSlate">
+              <li class="flex items-start gap-2">
+                <span class="text-dtNavy font-bold">•</span>
+                <span><strong>Plain-Language Consent:</strong> หน้าต่างขอความยินยอมคุกกี้/ข้อมูลที่เขียนด้วยภาษาคนทั่วไป ไม่ใช่ภาษากฎหมายที่ซับซ้อน</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-dtNavy font-bold">•</span>
+                <span><strong>Symmetrical Choice:</strong> ปุ่ม "ยอมรับ" และ "ปฏิเสธ" มีขนาดและความเด่นเท่าเทียมกัน</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-dtNavy font-bold">•</span>
+                <span><strong>Passwordless UX:</strong> ยืนยันตัวตนผ่าน Passkeys / Biometrics ลดภาระการจำรหัสผ่าน</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Examples -->
+          <div class="anim-item delay-4 dt-card p-6 bg-dtNavy text-white">
+            <div class="w-11 h-11 rounded-xl bg-white/15 text-dtYellow flex items-center justify-center text-lg mb-4">
+              <i class="fa-solid fa-user-lock"></i>
+            </div>
+            <h3 class="text-xl font-bold text-dtYellow mb-2">ตัวอย่างการใช้งานจริง</h3>
+            <div class="space-y-3 text-sm md:text-base text-slate-200">
+              <p>
+                <strong>• ระบบจัดการความเป็นส่วนตัว (Privacy Dashboard):</strong> ผู้ใช้สามารถกดปิดการนำข้อมูลไปฝึกสอน AI ได้ในคลิกเดียว พร้อมสถานะยืนยันชัดเจน
+              </p>
+              <p>
+                <strong>• การยกเลิกสมาชิก (1-Click Unsubscribe):</strong> แพลตฟอร์มสตรีมมิงที่วางปุ่มยกเลิกในหน้าตั้งค่าบัญชีอย่างตรงไปตรงมา ช่วยเพิ่มอัตราการกลับมาสมัครซ้ำในระยะยาว
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 8: SUMMARY & CLICKABLE REFERENCES -->
+    <section class="slide" data-title="สรุปและแหล่งอ้างอิงทั้ง 3 แหล่ง">
+      <div class="max-w-6xl mx-auto w-full space-y-5">
+        <!-- Header -->
+        <div class="anim-item delay-1 flex flex-col md:flex-row md:items-center justify-between border-b border-slate-200 pb-3">
+          <div>
+            <span class="text-xs font-heading font-bold uppercase tracking-wider text-dtNavyLight bg-dtYellow/40 px-3 py-1 rounded-md">
+              Summary & References
+            </span>
+            <h2 class="text-2xl md:text-3xl font-bold text-dtNavy mt-1.5">
+              สรุปหัวใจสำคัญของการออกแบบ HCI ปี 2026 และแหล่งอ้างอิง
+            </h2>
+          </div>
+          <div class="text-left md:text-right mt-2 md:mt-0">
+            <p class="font-heading font-bold text-dtNavy text-sm">นาย วรพล ปองคำแพง (6814631010)</p>
+            <p class="text-xs text-dtMuted">วิชา ปฏิสัมพันธ์ระหว่างมนุษย์กับคอมพิวเตอร์ (HCI)</p>
+          </div>
+        </div>
+
+        <!-- 4 Core Takeaways Strip -->
+        <div class="anim-item delay-2 grid grid-cols-2 md:grid-cols-4 gap-3">
+          <div class="bg-dtNavy text-white p-3.5 rounded-xl border-b-4 border-b-dtYellow">
+            <p class="text-xs text-dtYellow font-heading font-bold">01 • HUMAN-AI</p>
+            <p class="font-heading font-semibold text-sm md:text-base mt-0.5">AI โปร่งใสและอธิบายได้</p>
+          </div>
+          <div class="bg-dtNavy text-white p-3.5 rounded-xl border-b-4 border-b-dtYellow">
+            <p class="text-xs text-dtYellow font-heading font-bold">02 • CLARITY</p>
+            <p class="font-heading font-semibold text-sm md:text-base mt-0.5">ลดภาระสมองด้วย Bento</p>
+          </div>
+          <div class="bg-dtNavy text-white p-3.5 rounded-xl border-b-4 border-b-dtYellow">
+            <p class="text-xs text-dtYellow font-heading font-bold">03 • INCLUSIVE</p>
+            <p class="font-heading font-semibold text-sm md:text-base mt-0.5">เข้าถึงได้เท่าเทียมทุกคน</p>
+          </div>
+          <div class="bg-dtNavy text-white p-3.5 rounded-xl border-b-4 border-b-dtYellow">
+            <p class="text-xs text-dtYellow font-heading font-bold">04 • TRUST</p>
+            <p class="font-heading font-semibold text-sm md:text-base mt-0.5">เคารพความเป็นส่วนตัว</p>
+          </div>
+        </div>
+
+        <!-- 3 Clickable Reference Links -->
+        <div class="anim-item delay-3 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <h3 class="text-base md:text-lg font-bold text-dtNavy mb-3 flex items-center gap-2">
+            <i class="fa-solid fa-link text-dtYellowDark"></i>
+            แหล่งข้อมูลอ้างอิงที่เชื่อถือได้ (คลิกเพื่อเปิดลิงก์ต้นฉบับ)
+          </h3>
+
+          <div class="space-y-2.5">
+            <!-- Ref 1 -->
+            <a href="https://www.wandr.studio/blog/ux-trends-2026" target="_blank" rel="noopener noreferrer"
+               class="group flex flex-col sm:flex-row sm:items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-dtNavy transition-colors border border-slate-200/80">
+              <div class="flex items-start sm:items-center gap-3">
+                <span class="w-7 h-7 rounded-lg bg-dtYellow text-dtNavy font-heading font-bold text-xs flex items-center justify-center shrink-0">1</span>
+                <div>
+                  <p class="font-heading font-semibold text-sm md:text-base text-dtNavy group-hover:text-white transition-colors">
+                    Wandr Studio — "UI/UX Design Trends 2026: What's Shaping Experiences"
+                  </p>
+                  <p class="text-xs text-dtMuted group-hover:text-dtYellow transition-colors break-all">
+                    https://www.wandr.studio/blog/ux-trends-2026
+                  </p>
+                </div>
+              </div>
+              <span class="mt-2 sm:mt-0 inline-flex items-center gap-1.5 text-xs font-heading font-semibold text-dtNavyLight group-hover:text-dtYellow shrink-0">
+                เปิดเว็บไซต์ <i class="fa-solid fa-arrow-up-right-from-square"></i>
+              </span>
+            </a>
+
+            <!-- Ref 2 -->
+            <a href="https://grauberg.co/resources/good-ux-design-websites" target="_blank" rel="noopener noreferrer"
+               class="group flex flex-col sm:flex-row sm:items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-dtNavy transition-colors border border-slate-200/80">
+              <div class="flex items-start sm:items-center gap-3">
+                <span class="w-7 h-7 rounded-lg bg-dtYellow text-dtNavy font-heading font-bold text-xs flex items-center justify-center shrink-0">2</span>
+                <div>
+                  <p class="font-heading font-semibold text-sm md:text-base text-dtNavy group-hover:text-white transition-colors">
+                    Grauberg — "8 Essential Good UX Design Websites & Future Trends in 2026"
+                  </p>
+                  <p class="text-xs text-dtMuted group-hover:text-dtYellow transition-colors break-all">
+                    https://grauberg.co/resources/good-ux-design-websites
+                  </p>
+                </div>
+              </div>
+              <span class="mt-2 sm:mt-0 inline-flex items-center gap-1.5 text-xs font-heading font-semibold text-dtNavyLight group-hover:text-dtYellow shrink-0">
+                เปิดเว็บไซต์ <i class="fa-solid fa-arrow-up-right-from-square"></i>
+              </span>
+            </a>
+
+            <!-- Ref 3 -->
+            <a href="https://medium.com/design-bootcamp/learning-ui-ux-design-in-2026-a-free-resource-guide-for-the-ai-era-55b1d546c67a" target="_blank" rel="noopener noreferrer"
+               class="group flex flex-col sm:flex-row sm:items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-dtNavy transition-colors border border-slate-200/80">
+              <div class="flex items-start sm:items-center gap-3">
+                <span class="w-7 h-7 rounded-lg bg-dtYellow text-dtNavy font-heading font-bold text-xs flex items-center justify-center shrink-0">3</span>
+                <div>
+                  <p class="font-heading font-semibold text-sm md:text-base text-dtNavy group-hover:text-white transition-colors">
+                    Design Bootcamp (Medium) — "Learning UI/UX Design in 2026: A Free Resource Guide for the AI Era"
+                  </p>
+                  <p class="text-xs text-dtMuted group-hover:text-dtYellow transition-colors break-all">
+                    https://medium.com/design-bootcamp/learning-ui-ux-design-in-2026-a-free-resource-guide-for-the-ai-era-55b1d546c67a
+                  </p>
+                </div>
+              </div>
+              <span class="mt-2 sm:mt-0 inline-flex items-center gap-1.5 text-xs font-heading font-semibold text-dtNavyLight group-hover:text-dtYellow shrink-0">
+                เปิดเว็บไซต์ <i class="fa-solid fa-arrow-up-right-from-square"></i>
+              </span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- SLIDE 9: END CREDITS & FINAL THANK-YOU -->
+    <section class="slide !p-0" data-title="End Credits และกล่าวขอบคุณ">
+      <div class="absolute inset-0 bg-dtNavy text-white overflow-hidden">
+        <div class="credits-crawl absolute inset-x-0 top-0 mx-auto w-full max-w-3xl px-6 text-center">
+          <p class="text-sm sm:text-base font-heading font-semibold tracking-[0.25em] text-dtYellow uppercase">End Credits</p>
+          <div class="mx-auto my-8 h-1 w-16 rounded-full bg-dtYellow"></div>
+
+          <div class="space-y-10">
+            <div>
+              <p class="text-xs sm:text-sm tracking-[0.2em] text-slate-300">ผู้จัดทำ</p>
+              <h2 class="mt-2 font-heading text-2xl sm:text-4xl font-bold text-white">วรพล ปองคำแพง</h2>
+            </div>
+            <div>
+              <p class="text-xs sm:text-sm tracking-[0.2em] text-slate-300">ผู้เขียนพรอมป์ต์</p>
+              <p class="mt-2 font-heading text-xl sm:text-2xl font-semibold text-dtYellow">วรพล ปองคำแพง</p>
+            </div>
+            <div>
+              <p class="text-xs sm:text-sm tracking-[0.2em] text-slate-300">ออกแบบและสร้างสรรค์สื่อด้วย</p>
+              <p class="mt-2 font-heading text-2xl sm:text-3xl font-bold text-white">Gemini</p>
+            </div>
+            <div>
+              <p class="text-xs sm:text-sm tracking-[0.2em] text-slate-300">ผู้ช่วยด้านการออกแบบและสนับสนุนการจัดทำ</p>
+              <p class="mt-2 font-heading text-2xl sm:text-3xl font-bold text-white">ChatGPT</p>
+            </div>
+            <div class="pt-2">
+              <p class="text-xs sm:text-sm tracking-[0.2em] text-slate-300">แหล่งข้อมูลอ้างอิง</p>
+              <p class="mt-2 text-base sm:text-lg text-slate-100">3 แหล่ง • รายละเอียดอยู่ในสไลด์ก่อนหน้า</p>
+            </div>
+          </div>
+
+          <div class="mx-auto mt-10 h-px w-24 bg-white/30"></div>
+          <p class="mt-5 text-xs text-slate-300">คณะเทคโนโลยีดิจิทัล • สาขาวิทยาการคอมพิวเตอร์</p>
+        </div>
+
+        <div class="final-thanks absolute inset-0 flex flex-col items-center justify-center px-6 text-center">
+          <div class="mb-6 flex items-center gap-2" aria-hidden="true">
+            <span class="h-2.5 w-2.5 rounded-sm bg-dtYellow"></span>
+            <span class="h-0.5 w-10 bg-white/40"></span>
+            <span class="h-3.5 w-3.5 rounded-sm bg-white"></span>
+            <span class="h-0.5 w-10 bg-white/40"></span>
+            <span class="h-2.5 w-2.5 rounded-sm bg-dtYellow"></span>
+          </div>
+          <div class="mb-6 grid grid-cols-3 gap-3 sm:gap-5" aria-label="เครื่องมือที่ใช้ในการจัดทำ">
+            <div class="flex aspect-square w-24 sm:w-28 flex-col items-center justify-center gap-2 rounded-2xl border border-white/20 bg-white p-3 text-dtNavy shadow-lg">
+              <span class="font-heading text-xl sm:text-2xl font-extrabold">No.10</span>
+              <span class="text-[10px] sm:text-xs font-semibold text-slate-500">ผู้จัดทำ</span>
+            </div>
+            <div class="flex aspect-square w-24 sm:w-28 flex-col items-center justify-center gap-2 rounded-2xl border border-white/20 bg-white p-3 text-dtNavy shadow-lg">
+              <svg class="h-10 w-10" role="img" aria-label="โลโก้ Gemini" fill="none" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 65 65"><mask id="maskme" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="65" height="65"><path d="M32.447 0c.68 0 1.273.465 1.439 1.125a38.904 38.904 0 001.999 5.905c2.152 5 5.105 9.376 8.854 13.125 3.751 3.75 8.126 6.703 13.125 8.855a38.98 38.98 0 005.906 1.999c.66.166 1.124.758 1.124 1.438 0 .68-.464 1.273-1.125 1.439a38.902 38.902 0 00-5.905 1.999c-5 2.152-9.375 5.105-13.125 8.854-3.749 3.751-6.702 8.126-8.854 13.125a38.973 38.973 0 00-2 5.906 1.485 1.485 0 01-1.438 1.124c-.68 0-1.272-.464-1.438-1.125a38.913 38.913 0 00-2-5.905c-2.151-5-5.103-9.375-8.854-13.125-3.75-3.749-8.125-6.702-13.125-8.854a38.973 38.973 0 00-5.905-2A1.485 1.485 0 010 32.448c0-.68.465-1.272 1.125-1.438a38.903 38.903 0 005.905-2c5-2.151 9.376-5.104 13.125-8.854 3.75-3.749 6.703-8.125 8.855-13.125a38.972 38.972 0 001.999-5.905A1.485 1.485 0 0132.447 0z" fill="#000"/><path d="M32.447 0c.68 0 1.273.465 1.439 1.125a38.904 38.904 0 001.999 5.905c2.152 5 5.105 9.376 8.854 13.125 3.751 3.75 8.126 6.703 13.125 8.855a38.98 38.98 0 005.906 1.999c.66.166 1.124.758 1.124 1.438 0 .68-.464 1.273-1.125 1.439a38.902 38.902 0 00-5.905 1.999c-5 2.152-9.375 5.105-13.125 8.854-3.749 3.751-6.702 8.126-8.854 13.125a38.973 38.973 0 00-2 5.906 1.485 1.485 0 01-1.438 1.124c-.68 0-1.272-.464-1.438-1.125a38.913 38.913 0 00-2-5.905c-2.151-5-5.103-9.375-8.854-13.125-3.75-3.749-8.125-6.702-13.125-8.854a38.973 38.973 0 00-5.905-2A1.485 1.485 0 010 32.448c0-.68.465-1.272 1.125-1.438a38.903 38.903 0 005.905-2c5-2.151 9.376-5.104 13.125-8.854 3.75-3.749 6.703-8.125 8.855-13.125a38.972 38.972 0 001.999-5.905A1.485 1.485 0 0132.447 0z" fill="url(#prefix__paint0_linear_2001_67)"/></mask><g mask="url(#maskme)"><g filter="url(#prefix__filter0_f_2001_67)"><path d="M-5.859 50.734c7.498 2.663 16.116-2.33 19.249-11.152 3.133-8.821-.406-18.131-7.904-20.794-7.498-2.663-16.116 2.33-19.25 11.151-3.132 8.822.407 18.132 7.905 20.795z" fill="#FFE432"/></g><g filter="url(#prefix__filter1_f_2001_67)"><path d="M27.433 21.649c10.3 0 18.651-8.535 18.651-19.062 0-10.528-8.35-19.062-18.651-19.062S8.78-7.94 8.78 2.587c0 10.527 8.35 19.062 18.652 19.062z" fill="#FC413D"/></g><g filter="url(#prefix__filter2_f_2001_67)"><path d="M20.184 82.608c10.753-.525 18.918-12.244 18.237-26.174-.68-13.93-9.95-24.797-20.703-24.271C6.965 32.689-1.2 44.407-.519 58.337c.681 13.93 9.95 24.797 20.703 24.271z" fill="#00B95C"/></g><g filter="url(#prefix__filter3_f_2001_67)"><path d="M20.184 82.608c10.753-.525 18.918-12.244 18.237-26.174-.68-13.93-9.95-24.797-20.703-24.271C6.965 32.689-1.2 44.407-.519 58.337c.681 13.93 9.95 24.797 20.703 24.271z" fill="#00B95C"/></g><g filter="url(#prefix__filter4_f_2001_67)"><path d="M30.954 74.181c9.014-5.485 11.427-17.976 5.389-27.9-6.038-9.925-18.241-13.524-27.256-8.04-9.015 5.486-11.428 17.977-5.39 27.902 6.04 9.924 18.242 13.523 27.257 8.038z" fill="#00B95C"/></g><g filter="url(#prefix__filter5_f_2001_67)"><path d="M67.391 42.993c10.132 0 18.346-7.91 18.346-17.666 0-9.757-8.214-17.667-18.346-17.667s-18.346 7.91-18.346 17.667c0 9.757 8.214 17.666 18.346 17.666z" fill="#3186FF"/></g><g filter="url(#prefix__filter6_f_2001_67)"><path d="M-13.065 40.944c9.33 7.094 22.959 4.869 30.442-4.972 7.483-9.84 5.987-23.569-3.343-30.663C4.704-1.786-8.924.439-16.408 10.28c-7.483 9.84-5.986 23.57 3.343 30.664z" fill="#FBBC04"/></g><g filter="url(#prefix__filter7_f_2001_67)"><path d="M34.74 51.43c11.135 7.656 25.896 5.524 32.968-4.764 7.073-10.287 3.779-24.832-7.357-32.488C49.215 6.52 34.455 8.654 27.382 18.94c-7.072 10.288-3.779 24.833 7.357 32.49z" fill="#3186FF"/></g><g filter="url(#prefix__filter8_f_2001_67)"><path d="M54.984-2.336c2.833 3.852-.808 11.34-8.131 16.727-7.324 5.387-15.557 6.631-18.39 2.78-2.833-3.853.807-11.342 8.13-16.728 7.324-5.387 15.558-6.631 18.39-2.78z" fill="#749BFF"/></g><g filter="url(#prefix__filter9_f_2001_67)"><path d="M31.727 16.104C43.053 5.598 46.94-8.626 40.41-15.666c-6.53-7.04-21.006-4.232-32.332 6.274s-15.214 24.73-8.683 31.77c6.53 7.04 21.006 4.232 32.332-6.274z" fill="#FC413D"/></g><g filter="url(#prefix__filter10_f_2001_67)"><path d="M8.51 53.838c6.732 4.818 14.46 5.55 17.262 1.636 2.802-3.915-.384-10.994-7.116-15.812-6.731-4.818-14.46-5.55-17.261-1.636-2.802 3.915.383 10.994 7.115 15.812z" fill="#FFEE48"/></g></g><defs><filter id="prefix__filter0_f_2001_67" x="-19.824" y="13.152" width="39.274" height="43.217" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur stdDeviation="2.46" result="effect1_foregroundBlur_2001_67"/></filter><filter id="prefix__filter1_f_2001_67" x="-15.001" y="-40.257" width="84.868" height="85.688" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur stdDeviation="11.891" result="effect1_foregroundBlur_2001_67"/></filter><filter id="prefix__filter2_f_2001_67" x="-20.776" y="11.927" width="79.454" height="90.916" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur stdDeviation="10.109" result="effect1_foregroundBlur_2001_67"/></filter><filter id="prefix__filter3_f_2001_67" x="-20.776" y="11.927" width="79.454" height="90.916" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur stdDeviation="10.109" result="effect1_foregroundBlur_2001_67"/></filter><filter id="prefix__filter4_f_2001_67" x="-19.845" y="15.459" width="79.731" height="81.505" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur stdDeviation="10.109" result="effect1_foregroundBlur_2001_67"/></filter><filter id="prefix__filter5_f_2001_67" x="29.832" y="-11.552" width="75.117" height="73.758" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur stdDeviation="9.606" result="effect1_foregroundBlur_2001_67"/></filter><filter id="prefix__filter6_f_2001_67" x="-38.583" y="-16.253" width="78.135" height="78.758" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur stdDeviation="8.706" result="effect1_foregroundBlur_2001_67"/></filter><filter id="prefix__filter7_f_2001_67" x="8.107" y="-5.966" width="78.877" height="77.539" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur stdDeviation="7.775" result="effect1_foregroundBlur_2001_67"/></filter><filter id="prefix__filter8_f_2001_67" x="13.587" y="-18.488" width="56.272" height="51.81" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur stdDeviation="6.957" result="effect1_foregroundBlur_2001_67"/></filter><filter id="prefix__filter9_f_2001_67" x="-15.526" y="-31.297" width="70.856" height="69.306" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur stdDeviation="5.876" result="effect1_foregroundBlur_2001_67"/></filter><filter id="prefix__filter10_f_2001_67" x="-14.168" y="20.964" width="55.501" height="51.571" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur stdDeviation="7.273" result="effect1_foregroundBlur_2001_67"/></filter><linearGradient id="prefix__paint0_linear_2001_67" x1="18.447" y1="43.42" x2="52.153" y2="15.004" gradientUnits="userSpaceOnUse"><stop stop-color="#4893FC"/><stop offset=".27" stop-color="#4893FC"/><stop offset=".777" stop-color="#969DFF"/><stop offset="1" stop-color="#BD99FE"/></linearGradient></defs></svg>
+              <span class="font-heading text-xs sm:text-sm font-semibold">Gemini</span>
+            </div>
+            <div class="flex aspect-square w-24 sm:w-28 flex-col items-center justify-center gap-2 rounded-2xl border border-white/20 bg-white p-3 text-dtNavy shadow-lg">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="h-10 w-10" role="img" aria-label="โลโก้ OpenAI"><path fill="#111827" d="M22.282 9.821a6 6 0 0 0-.516-4.91a6.05 6.05 0 0 0-6.51-2.9A6.065 6.065 0 0 0 4.981 4.18a6 6 0 0 0-3.998 2.9a6.05 6.05 0 0 0 .743 7.097a5.98 5.98 0 0 0 .51 4.911a6.05 6.05 0 0 0 6.515 2.9A6 6 0 0 0 13.26 24a6.06 6.06 0 0 0 5.772-4.206a6 6 0 0 0 3.997-2.9a6.06 6.06 0 0 0-.747-7.073M13.26 22.43a4.48 4.48 0 0 1-2.876-1.04l.141-.081l4.779-2.758a.8.8 0 0 0 .392-.681v-6.737l2.02 1.168a.07.07 0 0 1 .038.052v5.583a4.504 4.504 0 0 1-4.494 4.494M3.6 18.304a4.47 4.47 0 0 1-.535-3.014l.142.085l4.783 2.759a.77.77 0 0 0 .78 0l5.843-3.369v2.332a.08.08 0 0 1-.033.062L9.74 19.95a4.5 4.5 0 0 1-6.14-1.646M2.34 7.896a4.5 4.5 0 0 1 2.366-1.973V11.6a.77.77 0 0 0 .388.677l5.815 3.354l-2.02 1.168a.08.08 0 0 1-.071 0l-4.83-2.786A4.504 4.504 0 0 1 2.34 7.872zm16.597 3.855l-5.833-3.387L15.119 7.2a.08.08 0 0 1 .071 0l4.83 2.791a4.494 4.494 0 0 1-.676 8.105v-5.678a.79.79 0 0 0-.407-.667m2.01-3.023l-.141-.085l-4.774-2.782a.78.78 0 0 0-.785 0L9.409 9.23V6.897a.07.07 0 0 1 .028-.061l4.83-2.787a4.5 4.5 0 0 1 6.68 4.66zm-12.64 4.135l-2.02-1.164a.08.08 0 0 1-.038-.057V6.075a4.5 4.5 0 0 1 7.375-3.453l-.142.08L8.704 5.46a.8.8 0 0 0-.393.681zm1.097-2.365l2.602-1.5l2.607 1.5v2.999l-2.597 1.5l-2.607-1.5Z"/></svg>
+              <span class="font-heading text-xs sm:text-sm font-semibold">ChatGPT</span>
+            </div>
+          </div>
+          <p class="font-heading text-xs sm:text-sm font-semibold tracking-[0.3em] text-dtYellow uppercase">Thank You</p>
+          <h2 class="mt-3 font-heading text-4xl sm:text-6xl font-extrabold text-white">ขอบคุณครับ</h2>
+          <p class="mt-4 text-base sm:text-xl text-slate-200">ขอบคุณอาจารย์และทุกท่านที่รับฟังการนำเสนอ</p>
+          <p class="mt-3 text-sm text-slate-300">ยินดีรับคำถามและข้อเสนอแนะครับ</p>
+          <p class="mt-10 font-heading text-sm font-semibold text-dtYellow">วรพล ปองคำแพง • HCI</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== BOTTOM CONTROLS & PAGE INDICATOR ==================== -->
+  <footer class="fixed bottom-4 left-0 w-full px-6 md:px-12 flex justify-between items-center z-40 pointer-events-none">
+    <!-- Left: Slide Title & Keyboard Hint -->
+    <div class="hidden md:flex items-center gap-3 pointer-events-auto bg-white/90 backdrop-blur-sm px-4 py-2 rounded-xl border border-slate-200 shadow-sm">
+      <span class="w-2.5 h-2.5 rounded-sm bg-dtYellowDark"></span>
+      <span id="currentSlideTitle" class="text-xs font-heading font-semibold text-dtNavy truncate max-w-xs">
+        หน้าปก: แนวโน้มการออกแบบ UX/UI ในปี 2026
+      </span>
+    </div>
+
+    <!-- Center/Right: Navigation Buttons & Page Counter -->
+    <div class="mx-auto md:mx-0 flex items-center gap-2 pointer-events-auto bg-white/95 backdrop-blur-md p-1.5 rounded-2xl border border-slate-200 shadow-md">
+      <button id="prevBtn" onclick="prevSlide()" class="px-4 py-2 rounded-xl text-dtNavy hover:bg-slate-100 disabled:opacity-40 disabled:pointer-events-none font-heading font-semibold text-sm transition flex items-center gap-1.5">
+        <i class="fa-solid fa-chevron-left"></i>
+        <span>ก่อนหน้า</span>
+      </button>
+
+      <!-- Page Counter Badge -->
+      <button onclick="toggleOverview()" class="px-4 py-1.5 rounded-xl bg-dtNavy text-white font-heading font-bold text-sm tracking-wide flex items-center gap-2 hover:bg-dtNavyLight transition">
+        <span id="pageIndicator">หน้า 1 / 9</span>
+      </button>
+
+      <button id="nextBtn" onclick="nextSlide()" class="px-4 py-2 rounded-xl bg-dtYellow hover:bg-dtYellowDark text-dtNavy disabled:opacity-40 disabled:pointer-events-none font-heading font-bold text-sm transition flex items-center gap-1.5 shadow-xs">
+        <span>ถัดไป</span>
+        <i class="fa-solid fa-chevron-right"></i>
+      </button>
+    </div>
+  </footer>
+
+  <!-- ==================== SLIDE OVERVIEW / JUMP MENU MODAL ==================== -->
+  <div id="overviewModal" class="fixed inset-0 bg-dtNavy/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-6">
+    <div class="bg-white rounded-3xl max-w-4xl w-full p-6 md:p-8 shadow-2xl border border-slate-200 max-h-[85vh] flex flex-col">
+      <div class="flex justify-between items-center border-b border-slate-200 pb-4 mb-5">
+        <div>
+          <h3 class="text-2xl font-bold text-dtNavy">สารบัญสไลด์ (Slide Overview)</h3>
+          <p class="text-sm text-dtMuted">คลิกเลือกหน้าที่ต้องการนำเสนอได้ทันที (กด ESC เพื่อปิด)</p>
+        </div>
+        <button onclick="toggleOverview()" class="w-10 h-10 rounded-full bg-slate-100 hover:bg-dtNavy hover:text-white text-dtNavy flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <div id="overviewGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 overflow-y-auto pr-1">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== INTERACTIVE JAVASCRIPT ==================== -->
+  <script>
+    const slides = document.querySelectorAll('.slide');
+    const totalSlides = slides.length;
+    let currentIndex = 0;
+
+    const progressBar = document.getElementById('progressBar');
+    const pageIndicator = document.getElementById('pageIndicator');
+    const currentSlideTitle = document.getElementById('currentSlideTitle');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const overviewModal = document.getElementById('overviewModal');
+    const overviewGrid = document.getElementById('overviewGrid');
+
+    // Initialize Overview Grid
+    function buildOverview() {
+      overviewGrid.innerHTML = '';
+      slides.forEach((slide, idx) => {
+        const title = slide.getAttribute('data-title') || `สไลด์ที่ ${idx + 1}`;
+        const card = document.createElement('button');
+        card.className = `text-left p-4 rounded-2xl border transition flex flex-col justify-between h-28 ${
+          idx === currentIndex 
+            ? 'bg-dtNavy text-white border-dtNavy shadow-md' 
+            : 'bg-slate-50 hover:bg-dtYellow/20 text-dtNavy border-slate-200'
+        }`;
+        card.innerHTML = `
+          <div class="flex justify-between items-center w-full">
+            <span class="px-2.5 py-0.5 rounded-md text-xs font-heading font-bold ${
+              idx === currentIndex ? 'bg-dtYellow text-dtNavy' : 'bg-dtNavy/10 text-dtNavy'
+            }">หน้า ${idx + 1}</span>
+            ${idx === currentIndex ? '<i class="fa-solid fa-circle-play text-dtYellow text-xs"></i>' : ''}
+          </div>
+          <p class="font-heading font-semibold text-sm line-clamp-2 mt-2">${title}</p>
+        `;
+        card.onclick = () => {
+          goToSlide(idx);
+          toggleOverview();
+        };
+        overviewGrid.appendChild(card);
+      });
+    }
+
+    // Update Slide State
+    function updateSlide() {
+      document.body.classList.toggle('credits-active', currentIndex === totalSlides - 1);
+      slides.forEach((slide, idx) => {
+        if (idx === currentIndex) {
+          slide.classList.add('active');
+        } else {
+          slide.classList.remove('active');
+        }
+      });
+
+      // Update Progress Bar
+      const progressPercent = ((currentIndex + 1) / totalSlides) * 100;
+      progressBar.style.width = `${progressPercent}%`;
+
+      // Update Page Indicator & Title
+      pageIndicator.textContent = `หน้า ${currentIndex + 1} / ${totalSlides}`;
+      currentSlideTitle.textContent = slides[currentIndex].getAttribute('data-title');
+
+      // Button Disabled States
+      prevBtn.disabled = currentIndex === 0;
+      nextBtn.disabled = currentIndex === totalSlides - 1;
+
+      buildOverview();
+    }
+
+    function nextSlide() {
+      if (currentIndex < totalSlides - 1) {
+        currentIndex++;
+        updateSlide();
+      }
+    }
+
+    function prevSlide() {
+      if (currentIndex > 0) {
+        currentIndex--;
+        updateSlide();
+      }
+    }
+
+    function goToSlide(index) {
+      if (index >= 0 && index < totalSlides) {
+        currentIndex = index;
+        updateSlide();
+      }
+    }
+
+    function toggleOverview() {
+      overviewModal.classList.toggle('hidden');
+      if (!overviewModal.classList.contains('hidden')) {
+        buildOverview();
+      }
+    }
+
+    function toggleFullscreen() {
+      const icon = document.getElementById('fullscreenIcon');
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+        icon.classList.remove('fa-expand');
+        icon.classList.add('fa-compress');
+      } else {
+        if (document.exitFullscreen) {
+          document.exitFullscreen();
+          icon.classList.remove('fa-compress');
+          icon.classList.add('fa-expand');
+        }
+      }
+    }
+
+    // Keyboard Navigation Support
+    document.addEventListener('keydown', (e) => {
+      if (!overviewModal.classList.contains('hidden')) {
+        if (e.key === 'Escape') toggleOverview();
+        return;
+      }
+
+      if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+        e.preventDefault();
+        nextSlide();
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        e.preventDefault();
+        prevSlide();
+      } else if (e.key.toLowerCase() === 'g') {
+        toggleOverview();
+      } else if (e.key.toLowerCase() === 'f') {
+        toggleFullscreen();
+      }
+    });
+
+    // Touch Swipe Support for Mobile/Tablet
+    let touchStartX = 0;
+    let touchEndX = 0;
+
+    document.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+
+    document.addEventListener('touchend', (e) => {
+      touchEndX = e.changedTouches[0].screenX;
+      const diff = touchStartX - touchEndX;
+      if (Math.abs(diff) > 50) {
+        if (diff > 0) nextSlide();
+        else prevSlide();
+      }
+    }, { passive: true });
+
+    // Initialize on load
+    window.addEventListener('DOMContentLoaded', () => {
+      runIntroLoader();
+      updateSlide();
+    });
+  </script>
+</body>
+</html>
+
+
+
+
+
+

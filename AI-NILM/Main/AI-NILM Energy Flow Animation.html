@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI-NILM: จำลองการไหลของพลังงานไฟฟ้า (Energy Flow Diagram)</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Prompt & Noto Sans Thai -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            dtNavy: '#002A70',
+            dtNavyLight: '#0A3682',
+            dtYellow: '#F5D800',
+            dtYellowDark: '#EAB308',
+            dtSlate: '#2D3748',
+            dtMuted: '#94A3B8',
+            dtBg: '#F8FAFC',
+          },
+          fontFamily: {
+            heading: ['Prompt', 'sans-serif'],
+            body: ['Noto Sans Thai', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Noto Sans Thai', sans-serif;
+      background-color: #F8FAFC;
+      color: #2D3748;
+      background-image: radial-gradient(rgba(0, 42, 112, 0.06) 1.5px, transparent 1.5px);
+      background-size: 28px 28px;
+    }
+
+    h1, h2, h3, h4, .font-heading {
+      font-family: 'Prompt', sans-serif;
+    }
+
+    /* Appliance Icon Animations */
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .fan-spin {
+      animation: spinSlow 0.85s linear infinite;
+    }
+
+    @keyframes bulbGlow {
+      0%, 100% { filter: drop-shadow(0 0 6px rgba(245, 216, 0, 0.8)) drop-shadow(0 0 14px rgba(245, 216, 0, 0.45)); }
+      50% { filter: drop-shadow(0 0 10px rgba(245, 216, 0, 1)) drop-shadow(0 0 22px rgba(245, 216, 0, 0.7)); }
+    }
+    .bulb-on {
+      color: #F5D800;
+      animation: bulbGlow 2s ease-in-out infinite;
+    }
+
+    @keyframes screenPulse {
+      0%, 100% { filter: drop-shadow(0 0 4px rgba(56, 189, 248, 0.55)); }
+      50% { filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.95)); }
+    }
+    .screen-on {
+      color: #38BDF8;
+      animation: screenPulse 2.4s ease-in-out infinite;
+    }
+
+    @keyframes heatWave {
+      0% { transform: translateY(0px) scaleY(1); opacity: 0.9; }
+      50% { transform: translateY(-4px) scaleY(1.15); opacity: 0.5; }
+      100% { transform: translateY(-8px) scaleY(0.95); opacity: 0; }
+    }
+    .heat-wave-1 { animation: heatWave 1.4s ease-in-out infinite; }
+    .heat-wave-2 { animation: heatWave 1.4s ease-in-out 0.45s infinite; }
+    .heat-wave-3 { animation: heatWave 1.4s ease-in-out 0.9s infinite; }
+
+    /* Custom Toggle Switch */
+    .toggle-checkbox:checked + .toggle-label {
+      background-color: #F5D800;
+    }
+    .toggle-checkbox:checked + .toggle-label .toggle-dot {
+      transform: translateX(20px);
+      background-color: #002A70;
+    }
+
+    /* Smooth Gauge Arc */
+    #gaugeArc {
+      transition: stroke-dashoffset 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Wire glow filter */
+    .wire-active {
+      stroke: #F5D800;
+      stroke-width: 3.5;
+      filter: drop-shadow(0 0 4px rgba(245, 216, 0, 0.55));
+    }
+    .wire-inactive {
+      stroke: #CBD5E1;
+      stroke-width: 2;
+      stroke-dasharray: 6 6;
+    }
+
+    .stacked-segment {
+      transition: width 0.45s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="bg-dtNavy text-white shadow-md sticky top-0 z-30 border-b-4 border-dtYellow">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-dtYellow text-dtNavy flex items-center justify-center text-xl shadow-sm shrink-0">
+          <i class="fa-solid fa-bolt"></i>
+        </div>
+        <div>
+          <h1 class="font-heading text-lg sm:text-xl font-bold leading-tight">
+            จำลองการไหลของพลังงานไฟฟ้า (AI-NILM Energy Flow)
+          </h1>
+          <p class="text-xs text-slate-300">
+            Single-Point Measurement • แยกแยะกำลังไฟฟ้าของอุปกรณ์รายชิ้นจากสายไฟหลักจุดเดียว
+          </p>
+        </div>
+      </div>
+
+      <!-- Quick Action Buttons -->
+      <div class="flex items-center gap-2.5 shrink-0">
+        <button id="btnAllOn" onclick="setAllDevices(true)"
+          class="px-4 py-2 rounded-xl bg-dtYellow hover:bg-dtYellowDark text-dtNavy font-heading font-bold text-xs sm:text-sm transition shadow-sm flex items-center gap-1.5 cursor-pointer">
+          <i class="fa-solid fa-power-off"></i>
+          <span>เปิดทั้งหมด (1,675 W)</span>
+        </button>
+        <button id="btnAllOff" onclick="setAllDevices(false)"
+          class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/25 font-heading font-semibold text-xs sm:text-sm transition flex items-center gap-1.5 cursor-pointer">
+          <i class="fa-solid fa-ban"></i>
+          <span>ปิดทั้งหมด (0 W)</span>
+        </button>
+        <a href="AI-NILM_System_Overview_2.html" class="px-3.5 py-2 rounded-xl bg-dtYellow hover:bg-dtYellowDark text-dtNavy font-heading text-xs sm:text-sm font-bold transition shadow-sm flex items-center gap-2">
+          <i class="fa-solid fa-bolt"></i>
+          <span>AI-NILM System Overview</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Interactive Energy Flow Stage -->
+    <section class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-6 lg:p-8 relative overflow-hidden">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5 pb-3 border-b border-slate-100">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+          <h2 class="font-heading font-bold text-dtNavy text-base sm:text-lg">
+            แผนภาพการไหลของกระแสไฟฟ้าแบบเรียลไทม์ (Current Flow Diagram)
+          </h2>
+        </div>
+        <div class="text-xs text-slate-500 flex items-center gap-3">
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-dtYellow inline-block"></span> กระแสไหลเร็ว/ใหญ่ = กำลังวัตต์สูง</span>
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-slate-300 inline-block"></span> ปิดใช้งาน (0 W)</span>
+        </div>
+      </div>
+
+      <!-- Flow Grid Container (SVG overlay connects Left Meter to Right Appliances) -->
+      <div id="flowStage" class="relative grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-4 items-center min-h-[460px]">
+
+        <!-- SVG Connections Layer (Desktop) -->
+        <svg id="flowSvg" class="hidden lg:block absolute inset-0 w-full h-full pointer-events-none z-0" preserveAspectRatio="none">
+          <defs>
+            <filter id="dotGlow" x="-80%" y="-80%" width="260%" height="260%">
+              <feGaussianBlur stdDeviation="3" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+          <g id="wiresLayer"></g>
+          <g id="dotsLayer"></g>
+        </svg>
+
+        <!-- LEFT: Main Electrical Sensor / Smart Meter -->
+        <div class="lg:col-span-4 z-10">
+          <div id="meterNode" class="bg-dtNavy text-white rounded-3xl p-6 shadow-xl border-2 border-dtNavyLight relative overflow-hidden">
+            <!-- Decorative glow -->
+            <div class="absolute -top-12 -right-12 w-36 h-36 rounded-full bg-dtYellow/15 pointer-events-none"></div>
+
+            <div class="flex items-center justify-between mb-4">
+              <span class="px-3 py-1 rounded-full bg-white/10 border border-white/20 text-dtYellow text-xs font-heading font-semibold">
+                Single-Point Sensor
+              </span>
+              <span class="flex items-center gap-1.5 text-xs text-emerald-300 font-heading font-medium">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                ESP32 + CT
+              </span>
+            </div>
+
+            <h3 class="font-heading font-bold text-lg text-white">มิเตอร์หลัก (Smart Meter)</h3>
+            <p class="text-xs text-slate-300 mb-4">วัดกำลังไฟฟ้ารวมที่สายเมนหลักจุดเดียว</p>
+
+            <!-- Semi-circular Gauge -->
+            <div class="flex flex-col items-center justify-center my-2">
+              <svg viewBox="0 0 220 125" class="w-52 sm:w-56 overflow-visible">
+                <!-- Background Arc -->
+                <path d="M 20 110 A 90 90 0 0 1 200 110" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="14" stroke-linecap="round" />
+                <!-- Active Arc -->
+                <path id="gaugeArc" d="M 20 110 A 90 90 0 0 1 200 110" fill="none" stroke="#F5D800" stroke-width="14" stroke-linecap="round"
+                  stroke-dasharray="282.74" stroke-dashoffset="282.74" />
+              </svg>
+              <div class="-mt-12 text-center">
+                <p class="text-[11px] text-slate-300 font-heading uppercase tracking-wider">P<sub>total</sub> (กำลังไฟรวม)</p>
+                <div class="font-heading text-4xl font-extrabold text-dtYellow tracking-tight tabular-nums">
+                  <span id="totalWattsText">0</span>
+                  <span class="text-xl text-white font-semibold ml-1">W</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Live Simulated Current Waveform -->
+            <div class="mt-5 bg-slate-900/60 border border-white/15 rounded-2xl p-3">
+              <div class="flex justify-between items-center text-[11px] text-slate-300 mb-1.5 font-heading">
+                <span><i class="fa-solid fa-wave-square text-dtYellow mr-1"></i>รูปคลื่นกระแส (Live Waveform)</span>
+                <span id="activeCountBadge" class="text-dtYellow font-bold">0 / 5 เครื่อง</span>
+              </div>
+              <canvas id="waveformCanvas" class="w-full h-16 rounded-lg"></canvas>
+            </div>
+
+            <!-- Quick Formula -->
+            <div class="mt-4 pt-3 border-t border-white/15 text-xs text-slate-300 flex items-center justify-between">
+              <span>ความจุสูงสุดจำลอง: 1,675 W</span>
+              <span id="totalPercentBadge" class="font-heading font-bold text-dtYellow">0%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- MIDDLE SPACER (for SVG power lines on desktop) -->
+        <div class="hidden lg:block lg:col-span-3"></div>
+
+        <!-- RIGHT: 5 Electrical Appliance Nodes -->
+        <div class="lg:col-span-5 z-10 space-y-3" id="appliancesList">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom AI-NILM Breakdown Panel -->
+    <section class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+        <div>
+          <span class="inline-block px-2.5 py-0.5 rounded-md bg-dtYellow/35 text-dtNavy font-heading text-xs font-bold mb-1">
+            AI-NILM Load Disaggregation
+          </span>
+          <h2 class="font-heading text-lg sm:text-xl font-bold text-dtNavy">
+            สัดส่วนการใช้กำลังไฟฟ้ารายอุปกรณ์ (Real-time Breakdown)
+          </h2>
+        </div>
+        <div class="text-right font-heading">
+          <p class="text-xs text-dtMuted">รวมกำลังไฟฟ้าที่ AI แยกแยะได้</p>
+          <p class="text-lg font-extrabold text-dtNavy tabular-nums">
+            <span id="breakdownTotal">0</span> W <span class="text-xs font-semibold text-dtNavyLight">/ 1,675 W</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Horizontal Stacked Bar Chart -->
+      <div class="w-full h-10 bg-slate-100 rounded-2xl overflow-hidden flex border border-slate-200 shadow-inner" id="stackedBar">
+        <div id="emptyBarMsg" class="w-full h-full flex items-center justify-center text-xs font-heading text-slate-400">
+          ยังไม่มีอุปกรณ์ไฟฟ้าทำงาน (เปิดสวิตช์อุปกรณ์ด้านบนเพื่อเริ่มจำลอง)
+        </div>
+      </div>
+
+      <!-- Legend & Percentage Cards -->
+      <div id="breakdownLegend" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mt-4">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pb-6 text-center text-xs text-dtMuted font-heading">
+    AI-NILM Interactive Simulation • ออกแบบในธีม คณะเทคโนโลยีดิจิทัล (#002A70 / #F5D800)
+  </footer>
+
+  <script>
+    // ==================== APPLIANCE DATA ====================
+    const MAX_WATTS = 1675; // 10 + 45 + 120 + 500 + 1000
+    const appliances = [
+      {
+        id: 'bulb',
+        name: 'หลอดไฟ',
+        enName: 'Light Bulb (LED)',
+        watts: 10,
+        color: '#F5D800',
+        textColor: '#002A70',
+        dotRadius: 3.5,
+        speedSec: 3.6,
+        dotCount: 2,
+        category: 'Lighting',
+        active: true,
+        renderIcon: (on) => `
+          <div class="relative flex items-center justify-center w-11 h-11 rounded-xl ${on ? 'bg-dtNavy' : 'bg-slate-100'} transition-colors">
+            <i class="fa-solid fa-lightbulb text-2xl transition-all ${on ? 'bulb-on' : 'text-slate-400'}"></i>
+          </div>`
+      },
+      {
+        id: 'fan',
+        name: 'พัดลม',
+        enName: 'Electric Fan',
+        watts: 45,
+        color: '#38BDF8',
+        textColor: '#002A70',
+        dotRadius: 4.5,
+        speedSec: 2.8,
+        dotCount: 3,
+        category: 'Motor',
+        active: true,
+        renderIcon: (on) => `
+          <div class="relative flex items-center justify-center w-11 h-11 rounded-xl ${on ? 'bg-dtNavy' : 'bg-slate-100'} transition-colors">
+            <i class="fa-solid fa-fan text-2xl transition-colors ${on ? 'text-sky-300 fan-spin' : 'text-slate-400'}"></i>
+          </div>`
+      },
+      {
+        id: 'computer',
+        name: 'คอมพิวเตอร์',
+        enName: 'Computer (SMPS)',
+        watts: 120,
+        color: '#0A3682',
+        textColor: '#FFFFFF',
+        dotRadius: 5.2,
+        speedSec: 2.1,
+        dotCount: 4,
+        category: 'Switching Power',
+        active: true,
+        renderIcon: (on) => `
+          <div class="relative flex items-center justify-center w-11 h-11 rounded-xl ${on ? 'bg-dtNavy' : 'bg-slate-100'} transition-colors">
+            <i class="fa-solid fa-desktop text-xl transition-all ${on ? 'screen-on' : 'text-slate-400'}"></i>
+          </div>`
+      },
+      {
+        id: 'ricecooker',
+        name: 'หม้อหุงข้าว',
+        enName: 'Rice Cooker',
+        watts: 500,
+        color: '#F97316',
+        textColor: '#FFFFFF',
+        dotRadius: 6.5,
+        speedSec: 1.4,
+        dotCount: 5,
+        category: 'Heating',
+        active: false,
+        renderIcon: (on) => `
+          <div class="relative flex items-center justify-center w-11 h-11 rounded-xl ${on ? 'bg-dtNavy' : 'bg-slate-100'} transition-colors overflow-hidden">
+            ${on ? `
+              <span class="absolute top-1 left-3 w-0.5 h-2.5 bg-orange-400 rounded-full heat-wave-1"></span>
+              <span class="absolute top-1 left-5 w-0.5 h-2.5 bg-amber-300 rounded-full heat-wave-2"></span>
+              <span class="absolute top-1 left-7 w-0.5 h-2.5 bg-orange-400 rounded-full heat-wave-3"></span>
+            ` : ''}
+            <i class="fa-solid fa-bowl-rice text-xl relative z-10 transition-colors ${on ? 'text-orange-400 mt-1.5' : 'text-slate-400'}"></i>
+          </div>`
+      },
+      {
+        id: 'iron',
+        name: 'เตารีด',
+        enName: 'Electric Iron',
+        watts: 1000,
+        color: '#EF4444',
+        textColor: '#FFFFFF',
+        dotRadius: 8,
+        speedSec: 0.9,
+        dotCount: 6,
+        category: 'Heating (High)',
+        active: false,
+        renderIcon: (on) => `
+          <div class="relative flex items-center justify-center w-11 h-11 rounded-xl ${on ? 'bg-dtNavy' : 'bg-slate-100'} transition-colors overflow-hidden">
+            ${on ? `
+              <span class="absolute top-1 left-3 w-0.5 h-3 bg-red-400 rounded-full heat-wave-1"></span>
+              <span class="absolute top-1 left-5.5 w-0.5 h-3 bg-yellow-300 rounded-full heat-wave-2"></span>
+              <span class="absolute top-1 left-8 w-0.5 h-3 bg-red-400 rounded-full heat-wave-3"></span>
+            ` : ''}
+            <i class="fa-solid fa-temperature-high text-xl relative z-10 transition-colors ${on ? 'text-red-400 mt-1' : 'text-slate-400'}"></i>
+          </div>`
+      }
+    ];
+
+    // ==================== RENDER APPLIANCE CARDS ====================
+    function renderAppliances() {
+      const container = document.getElementById('appliancesList');
+      container.innerHTML = '';
+
+      appliances.forEach((app, idx) => {
+        const card = document.createElement('div');
+        card.id = `card-${app.id}`;
+        card.className = `flex items-center justify-between gap-3 p-3.5 sm:p-4 rounded-2xl border-2 transition-all duration-300 bg-white ${
+          app.active
+            ? 'border-dtNavy shadow-md shadow-dtNavy/10'
+            : 'border-slate-200 opacity-85 hover:opacity-100'
+        }`;
+
+        card.innerHTML = `
+          <div class="flex items-center gap-3 min-w-0">
+            ${app.renderIcon(app.active)}
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <h4 class="font-heading font-bold text-dtNavy text-sm sm:text-base truncate">${app.name}</h4>
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-heading font-semibold ${
+                  app.active ? 'bg-dtYellow/35 text-dtNavy' : 'bg-slate-100 text-slate-500'
+                }">${app.category}</span>
+              </div>
+              <p class="text-xs text-slate-500 truncate">${app.enName}</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3 sm:gap-4 shrink-0">
+            <div class="text-right font-heading">
+              <p class="text-sm sm:text-base font-extrabold tabular-nums ${app.active ? 'text-dtNavy' : 'text-slate-400'}">
+                ${app.active ? app.watts.toLocaleString() : '0'} <span class="text-xs font-semibold">W</span>
+              </p>
+              <p class="text-[10px] ${app.active ? 'text-emerald-600 font-semibold' : 'text-slate-400'}">
+                ${app.active ? '● กำลังทำงาน' : '○ ปิดอยู่'}
+              </p>
+            </div>
+
+            <!-- Toggle Switch -->
+            <div class="relative inline-block w-12 h-7 shrink-0">
+              <input type="checkbox" id="toggle-${app.id}" class="toggle-checkbox sr-only"
+                ${app.active ? 'checked' : ''} onchange="toggleDevice(${idx})" />
+              <label for="toggle-${app.id}"
+                class="toggle-label block w-12 h-7 rounded-full bg-slate-300 cursor-pointer transition-colors duration-200 relative shadow-inner">
+                <span class="toggle-dot absolute top-1 left-1 w-5 h-5 rounded-full bg-white shadow transition-transform duration-200"></span>
+              </label>
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    // ==================== SVG WIRES & CURRENT FLOW DOTS ====================
+    let dotStates = []; // Stores animated dot DOM references & offsets
+
+    function buildWiresAndDots() {
+      const stage = document.getElementById('flowStage');
+      const svg = document.getElementById('flowSvg');
+      const wiresLayer = document.getElementById('wiresLayer');
+      const dotsLayer = document.getElementById('dotsLayer');
+      const meterNode = document.getElementById('meterNode');
+
+      if (!stage || !svg || !meterNode || window.innerWidth < 1024) {
+        if (wiresLayer) wiresLayer.innerHTML = '';
+        if (dotsLayer) dotsLayer.innerHTML = '';
+        dotStates = [];
+        return;
+      }
+
+      const stageRect = stage.getBoundingClientRect();
+      const meterRect = meterNode.getBoundingClientRect();
+      const startX = meterRect.right - stageRect.left;
+      const startY = meterRect.top - stageRect.top + meterRect.height / 2;
+
+      svg.setAttribute('viewBox', `0 0 ${stageRect.width} ${stageRect.height}`);
+      wiresLayer.innerHTML = '';
+      dotsLayer.innerHTML = '';
+      dotStates = [];
+
+      appliances.forEach((app) => {
+        const card = document.getElementById(`card-${app.id}`);
+        if (!card) return;
+        const cardRect = card.getBoundingClientRect();
+        const endX = cardRect.left - stageRect.left;
+        const endY = cardRect.top - stageRect.top + cardRect.height / 2;
+
+        const cp1X = startX + (endX - startX) * 0.45;
+        const cp2X = startX + (endX - startX) * 0.55;
+        const d = `M ${startX} ${startY} C ${cp1X} ${startY}, ${cp2X} ${endY}, ${endX} ${endY}`;
+
+        const pathEl = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        pathEl.setAttribute('d', d);
+        pathEl.setAttribute('fill', 'none');
+        pathEl.setAttribute('class', app.active ? 'wire-active' : 'wire-inactive');
+        wiresLayer.appendChild(pathEl);
+
+        if (app.active) {
+          const totalLength = pathEl.getTotalLength();
+          for (let i = 0; i < app.dotCount; i++) {
+            const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            circle.setAttribute('r', app.dotRadius);
+            circle.setAttribute('fill', '#F5D800');
+            circle.setAttribute('stroke', '#002A70');
+            circle.setAttribute('stroke-width', '1');
+            circle.setAttribute('filter', 'url(#dotGlow)');
+            dotsLayer.appendChild(circle);
+
+            dotStates.push({
+              el: circle,
+              path: pathEl,
+              length: totalLength,
+              progress: i / app.dotCount,
+              speedPerSec: 1 / app.speedSec
+            });
+          }
+        }
+      });
+    }
+
+    // ==================== UPDATE DASHBOARD & BREAKDOWN ====================
+    function updateStatsAndBreakdown() {
+      const activeApps = appliances.filter(a => a.active);
+      const totalWatts = activeApps.reduce((sum, a) => sum + a.watts, 0);
+      const percentOfMax = Math.round((totalWatts / MAX_WATTS) * 100);
+
+      // Update meter text
+      document.getElementById('totalWattsText').textContent = totalWatts.toLocaleString();
+      document.getElementById('breakdownTotal').textContent = totalWatts.toLocaleString();
+      document.getElementById('activeCountBadge').textContent = `${activeApps.length} / ${appliances.length} เครื่อง`;
+      document.getElementById('totalPercentBadge').textContent = `${percentOfMax}%`;
+
+      // Update gauge arc (full arc length = 282.74)
+      const maxDash = 282.74;
+      const offset = maxDash - (totalWatts / MAX_WATTS) * maxDash;
+      document.getElementById('gaugeArc').style.strokeDashoffset = offset;
+
+      // Update Stacked Bar Chart
+      const stackedBar = document.getElementById('stackedBar');
+      stackedBar.innerHTML = '';
+
+      if (totalWatts === 0) {
+        stackedBar.innerHTML = `
+          <div class="w-full h-full flex items-center justify-center text-xs font-heading text-slate-400">
+            ยังไม่มีอุปกรณ์ไฟฟ้าทำงาน (เปิดสวิตช์อุปกรณ์ด้านบนเพื่อเริ่มจำลอง)
+          </div>`;
+      } else {
+        activeApps.forEach(app => {
+          const share = (app.watts / totalWatts) * 100;
+          const seg = document.createElement('div');
+          seg.className = 'stacked-segment h-full flex items-center justify-center text-[11px] font-heading font-bold overflow-hidden whitespace-nowrap';
+          seg.style.width = `${share}%`;
+          seg.style.backgroundColor = app.color;
+          seg.style.color = app.textColor;
+          seg.title = `${app.name}: ${app.watts} W (${share.toFixed(1)}%)`;
+          if (share >= 9) {
+            seg.textContent = `${share.toFixed(0)}%`;
+          }
+          stackedBar.appendChild(seg);
+        });
+      }
+
+      // Update Breakdown Legend Cards
+      const legend = document.getElementById('breakdownLegend');
+      legend.innerHTML = '';
+      appliances.forEach(app => {
+        const share = totalWatts > 0 && app.active ? ((app.watts / totalWatts) * 100).toFixed(1) : '0.0';
+        const item = document.createElement('div');
+        item.className = `p-3 rounded-2xl border transition-all ${
+          app.active ? 'bg-slate-50 border-dtNavy/25' : 'bg-white border-slate-100 opacity-55'
+        }`;
+        item.innerHTML = `
+          <div class="flex items-center justify-between mb-1">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="w-3 h-3 rounded-sm shrink-0" style="background-color: ${app.color}"></span>
+              <span class="font-heading font-semibold text-xs text-dtNavy truncate">${app.name}</span>
+            </div>
+            <span class="font-heading font-bold text-xs text-dtNavyLight">${share}%</span>
+          </div>
+          <p class="font-heading text-sm font-extrabold text-dtNavy tabular-nums">
+            ${app.active ? app.watts.toLocaleString() : '0'} <span class="text-[11px] font-medium text-slate-500">W</span>
+          </p>
+        `;
+        legend.appendChild(item);
+      });
+    }
+
+    // ==================== INTERACTION HANDLERS ====================
+    function toggleDevice(index) {
+      appliances[index].active = !appliances[index].active;
+      renderAppliances();
+      updateStatsAndBreakdown();
+      requestAnimationFrame(buildWiresAndDots);
+    }
+
+    function setAllDevices(state) {
+      appliances.forEach(app => (app.active = state));
+      renderAppliances();
+      updateStatsAndBreakdown();
+      requestAnimationFrame(buildWiresAndDots);
+    }
+
+    // ==================== LIVE WAVEFORM CANVAS ====================
+    const waveCanvas = document.getElementById('waveformCanvas');
+    const waveCtx = waveCanvas.getContext('2d');
+    let phase = 0;
+
+    function resizeWaveCanvas() {
+      const rect = waveCanvas.getBoundingClientRect();
+      waveCanvas.width = Math.max(200, Math.floor(rect.width));
+      waveCanvas.height = Math.max(50, Math.floor(rect.height));
+    }
+
+    function drawWaveform() {
+      const w = waveCanvas.width;
+      const h = waveCanvas.height;
+      waveCtx.clearRect(0, 0, w, h);
+
+      // Center baseline
+      waveCtx.strokeStyle = 'rgba(255,255,255,0.12)';
+      waveCtx.lineWidth = 1;
+      waveCtx.beginPath();
+      waveCtx.moveTo(0, h / 2);
+      waveCtx.lineTo(w, h / 2);
+      waveCtx.stroke();
+
+      const totalWatts = appliances.reduce((s, a) => s + (a.active ? a.watts : 0), 0);
+      const amp = totalWatts === 0 ? 1.5 : Math.min(h * 0.42, 4 + (totalWatts / MAX_WATTS) * (h * 0.38));
+
+      waveCtx.strokeStyle = totalWatts > 0 ? '#F5D800' : '#64748B';
+      waveCtx.lineWidth = totalWatts > 0 ? 2.5 : 1.5;
+      waveCtx.beginPath();
+
+      for (let x = 0; x <= w; x += 2) {
+        const t = x * 0.045 + phase;
+        // Subtle harmonics when switching/motor loads are active
+        let harmonic = 0;
+        if (appliances[2].active) harmonic += 0.14 * Math.sin(t * 3); // Computer SMPS
+        if (appliances[1].active) harmonic += 0.08 * Math.sin(t * 2 + 0.5); // Fan motor
+        const y = h / 2 + Math.sin(t) * amp + harmonic * amp;
+        if (x === 0) waveCtx.moveTo(x, y);
+        else waveCtx.lineTo(x, y);
+      }
+      waveCtx.stroke();
+
+      phase += totalWatts > 0 ? 0.12 : 0.03;
+    }
+
+    // ==================== MAIN ANIMATION LOOP ====================
+    let lastTime = performance.now();
+    function animateLoop(now) {
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+
+      // Move current flow dots along SVG paths
+      for (let i = 0; i < dotStates.length; i++) {
+        const d = dotStates[i];
+        d.progress = (d.progress + d.speedPerSec * dt) % 1;
+        const pt = d.path.getPointAtLength(d.progress * d.length);
+        d.el.setAttribute('cx', pt.x);
+        d.el.setAttribute('cy', pt.y);
+      }
+
+      drawWaveform();
+      requestAnimationFrame(animateLoop);
+    }
+
+    // ==================== INIT ====================
+    window.addEventListener('resize', () => {
+      resizeWaveCanvas();
+      buildWiresAndDots();
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderAppliances();
+      updateStatsAndBreakdown();
+      resizeWaveCanvas();
+      requestAnimationFrame(() => {
+        buildWiresAndDots();
+        lastTime = performance.now();
+        requestAnimationFrame(animateLoop);
+      });
+    });
+  </script>
+</body>
+</html>
